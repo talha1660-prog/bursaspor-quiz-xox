@@ -35,12 +35,14 @@ input{width:100%;background:#041f14;border:1px solid var(--line);color:white;pad
 footer{text-align:center;color:var(--muted);font-size:12px;padding:18px 8px}
 [hidden]{display:none!important}
 @media(max-width:390px){main{width:min(100% - 20px,620px)}.board{grid-template-columns:62px repeat(3,minmax(0,1fr));gap:4px}.tile{font-size:10px}.head{font-size:10px}}
+
+.archive-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.archive-tools input{grid-column:1/-1}.tablewrap{overflow:auto;max-height:62vh;border:1px solid var(--line);border-radius:12px}.players-table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}.players-table th{position:sticky;top:0;background:#07552f;color:#fff;text-align:left;padding:10px 8px}.players-table td{padding:9px 8px;border-bottom:1px solid var(--line)}.players-table tr:nth-child(even){background:#ffffff09}.players-table td:first-child{font-weight:700}.archive-tools select{min-width:0}
 </style>
 </head>
 <body><div class="topline"></div><main>
 <header class="brand"><div class="crest">🐊</div><div><h1>TİMSAH <span>ARENASI</span></h1><div class="muted">Bursaspor taraftar oyunları</div></div></header>
 <p class="sub">Yeşil-beyaz sevda, iki oyun, tek arena. Taraftar yapımıdır; kulübün resmî sitesi değildir.</p>
-<nav><button id="tabx" class="active">⚽ Futbolcu XOX</button><button id="tabq">🧠 Bursaspor Quiz</button></nav>
+<nav><button id="tabx" class="active">⚽ Futbolcu XOX</button><button id="tabq">🧠 Bursaspor Quiz</button><button id="taba">📚 Oyuncu Arşivi</button></nav>
 <section id="xox" class="panel">
 <h2>Futbolcu XOX</h2><p class="muted">Kutudaki iki özelliğe de uyan bir Bursasporlu futbolcu yaz. Doğru cevap kutuyu alır; yanlış cevapta sıra rakibe geçer. Aynı oyuncu tekrar kullanılamaz.</p>
 <div id="turn">Sıra: X</div><div id="board" class="board"></div>
@@ -54,6 +56,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px 8px}
 <div id="question"></div><div id="answers" class="answers"></div><div id="qfeedback" class="muted" aria-live="polite"></div>
 <div class="actions"><button id="next" class="primary" hidden>Sonraki soru</button><button id="again" class="primary" hidden>Yeniden çöz</button></div>
 </section>
+<section id="archive" class="panel" hidden>
+<h2>📚 Bursaspor Oyuncu Arşivi</h2><p class="muted">1985/86 sezonundan 2026/27 sezonuna kadar forma giymiş <strong>658 oyuncu</strong>. Kaynak PDF'deki mevki, ülke ve doğum tarihi kayıtları.</p>
+<div class="archive-tools"><input id="archiveSearch" type="search" placeholder="Oyuncu, mevki veya ülke ara..."><select id="positionFilter"><option value="">Tüm mevkiler</option></select><select id="countryFilter"><option value="">Tüm ülkeler</option></select></div>
+<div id="archiveCount" class="muted" aria-live="polite"></div><div class="tablewrap"><table class="players-table"><thead><tr><th>Oyuncu</th><th>Mevki</th><th>Ülke</th><th>Doğum tarihi</th></tr></thead><tbody id="archiveRows"></tbody></table></div>
+<div class="actions"><button id="archivePrev">← Önceki</button><span id="archivePage" class="muted"></span><button id="archiveNext" class="primary">Sonraki →</button></div>
+<p class="muted">Veri kaynağı: yüklediğin “Bursaspor Oyuncular 1985 Sonrası” PDF'si (Transfermarkt derlemesi).</p></section>
 <footer>BURSA'NIN TAKIMI · YEŞİL BEYAZ</footer>
 </main>
 <script>
@@ -106,6 +114,14 @@ function startQuiz(){quizOrder=shuffle(questions).slice(0,15);qi=0;score=0;showQ
 function showQuestion(){locked=false;$("qfeedback").textContent="";$("next").hidden=true;$("again").hidden=true;if(qi>=quizOrder.length){$("qcount").textContent="Quiz tamamlandı";$("qscore").textContent="";$("question").innerHTML='<div class="score">'+score+' / 15</div><h2>'+ (score>=12?"Muhteşem! Tam bir Timsah.":score>=8?"Güzel mücadele!":"Rövanş zamanı!")+'</h2>';$("answers").innerHTML="";$("again").hidden=false;return}let q=quizOrder[qi];$("qcount").textContent="Soru "+(qi+1)+" / 15";$("qscore").textContent="Doğru: "+score;$("question").textContent=q[0];$("answers").innerHTML="";shuffle(q.slice(1)).forEach((a,i)=>{let bt=document.createElement("button");bt.textContent=a;bt.onclick=()=>answer(bt,a,q[1]);$("answers").append(bt)})}
 function answer(btn,a,right){if(locked)return;locked=true;[...$("answers").children].forEach(b=>{b.disabled=true;if(b.textContent===right)b.classList.add("correct")});if(a===right){score++;$("qfeedback").textContent="Doğru cevap!";}else{btn.classList.add("wrong");$("qfeedback").textContent="Doğru cevap: "+right} $("qscore").textContent="Doğru: "+score;$("next").hidden=false}
 $("next").onclick=()=>{qi++;showQuestion()};$("again").onclick=startQuiz;
-function tab(which){let q=which==="quiz";$("xox").hidden=q;$("quiz").hidden=!q;$("tabx").classList.toggle("active",!q);$("tabq").classList.toggle("active",q);if(q&&!quizOrder.length)startQuiz()}
-$("tabx").onclick=()=>tab("xox");$("tabq").onclick=()=>tab("quiz");newGame();startQuiz();
+function tab(which){let q=which==="quiz",a=which==="archive";$("xox").hidden=q||a;$("quiz").hidden=!q;$("archive").hidden=!a;$("tabx").classList.toggle("active",!q&&!a);$("tabq").classList.toggle("active",q);$("taba").classList.toggle("active",a);if(q&&!quizOrder.length)startQuiz();if(a&&!archiveData.length)initArchive()}
+$("tabx").onclick=()=>tab("xox");$("tabq").onclick=()=>tab("quiz");$("taba").onclick=()=>tab("archive");
+let archiveData=[],archivePageNo=0;const archivePageSize=50;
+function normArchive(v){return (v||"").toLocaleLowerCase("tr").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/ı/g,"i");}
+async function initArchive(){try{const res=await fetch("./players-all.json",{cache:"no-store"});if(!res.ok)throw new Error("data");archiveData=await res.json();const pos=[...new Set(archiveData.map(x=>x.position))].sort((a,b)=>a.localeCompare(b,"tr"));const countries=[...new Set(archiveData.flatMap(x=>x.country.split(",").map(v=>v.trim())))].sort((a,b)=>a.localeCompare(b,"tr"));pos.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;$("positionFilter").append(o)});countries.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;$("countryFilter").append(o)});renderArchive();}catch(e){$("archiveCount").textContent="Oyuncu arşivi yüklenemedi. Sayfayı yenilemeyi dene.";}}
+function renderArchive(){const q=normArchive($("archiveSearch").value),p=$("positionFilter").value,c=$("countryFilter").value;const found=archiveData.filter(x=>(!q||normArchive(x.name+" "+x.position+" "+x.country).includes(q))&&(!p||x.position===p)&&(!c||x.country.split(",").map(v=>v.trim()).includes(c)));const pages=Math.max(1,Math.ceil(found.length/archivePageSize));archivePageNo=Math.min(archivePageNo,pages-1);const start=archivePageNo*archivePageSize,shown=found.slice(start,start+archivePageSize);$("archiveRows").innerHTML=shown.map(x=>"<tr><td>"+escapeArchive(x.name)+"</td><td>"+escapeArchive(x.position)+"</td><td>"+escapeArchive(x.country)+"</td><td>"+escapeArchive(x.birth)+"</td></tr>").join("");$("archiveCount").textContent=found.length+" oyuncu bulundu · "+(found.length?start+1:0)+"–"+Math.min(start+archivePageSize,found.length)+" gösteriliyor";$("archivePage").textContent=(archivePageNo+1)+" / "+pages;$("archivePrev").disabled=archivePageNo===0;$("archiveNext").disabled=archivePageNo>=pages-1;}
+function escapeArchive(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+["archiveSearch","positionFilter","countryFilter"].forEach(id=>$(id).addEventListener(id==="archiveSearch"?"input":"change",()=>{archivePageNo=0;renderArchive()}));
+$("archivePrev").onclick=()=>{archivePageNo--;renderArchive()};$("archiveNext").onclick=()=>{archivePageNo++;renderArchive()};
+newGame();startQuiz();
 </script></body></html>
