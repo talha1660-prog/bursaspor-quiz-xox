@@ -83,7 +83,7 @@ footer { text-align:center; margin-top:20px; font-size:0.7rem; opacity:0.6; }
     </div>
     <div id="xox-section" class="hidden">
         <h2 style="text-align:center; margin-bottom:6px;">Bursaspor XOX</h2>
-        <p class="xox-info">Satır + Sütun kategorisine uyan <b>Bursaspor</b> oyuncusu seç. Dolu hücreye tekrar tıklayarak değiştirebilirsin.</p>
+        <p class="xox-info"><b>2 farklı takımda</b> da oynamış oyuncuyu seç. Dolu hücreye tekrar tıklayarak değiştirebilirsin.</p>
         <div class="xox-progress" id="xox-progress">0 / 9 dolu</div>
         <div class="complete-msg" id="complete-msg">🐊 Izgara tamamlandı! Yeşil Timsah efsanesi!</div>
         <div class="xox-grid" id="xox-grid"></div>
@@ -180,27 +180,24 @@ function showResult() {
 }
 document.getElementById('restart').onclick = startNewQuiz;
 
-// --- XOX (Immaculate Grid tarzı) ---
-const rowCategories = ["Fenerbahçe", "Galatasaray", "Beşiktaş"];
-const colCategories = ["Yabancı", "Türk", "Golcü"];
+// --- XOX: 2 farklı takım kesişimi ---
+const categories = ["Bursaspor", "Fenerbahçe", "Galatasaray"];
 
 const players = [
-    {name:"Elvir Baljić", tags:["Bursaspor","Fenerbahçe","Galatasaray","Yabancı","Golcü"]},
-    {name:"Fernandão", tags:["Bursaspor","Fenerbahçe","Yabancı","Golcü"]},
-    {name:"Pablo Batalla", tags:["Bursaspor","Yabancı","Golcü"]},
-    {name:"Okan Yılmaz", tags:["Bursaspor","Türk","Golcü"]},
-    {name:"Serdar Aziz", tags:["Bursaspor","Galatasaray","Türk"]},
-    {name:"Harun Tekin", tags:["Bursaspor","Fenerbahçe","Türk"]},
-    {name:"Cédric Bakambu", tags:["Bursaspor","Galatasaray","Yabancı","Golcü"]},
-    {name:"Sercan Yıldırım", tags:["Bursaspor","Galatasaray","Türk","Golcü"]},
-    {name:"Şener Özbayraklı", tags:["Bursaspor","Fenerbahçe","Galatasaray","Türk"]},
-    {name:"Colin Kazım-Richards", tags:["Bursaspor","Galatasaray","Yabancı","Golcü"]},
-    {name:"Batuhan Karadeniz", tags:["Bursaspor","Beşiktaş","Türk","Golcü"]},
-    {name:"Necati Ateş", tags:["Bursaspor","Galatasaray","Türk","Golcü"]},
-    {name:"Tuncay Şanlı", tags:["Bursaspor","Fenerbahçe","Türk","Golcü"]},
-    {name:"Volkan Demirel", tags:["Bursaspor","Fenerbahçe","Türk"]},
-    {name:"Gökhan Töre", tags:["Bursaspor","Beşiktaş","Türk"]},
-    {name:"Alfredo Kulembe Ribeiro", tags:["Bursaspor","Yabancı","Golcü"]}
+    {name:"Elvir Baljić", tags:["Bursaspor","Fenerbahçe","Galatasaray"]},
+    {name:"Fernandão", tags:["Bursaspor","Fenerbahçe"]},
+    {name:"Serdar Aziz", tags:["Bursaspor","Galatasaray"]},
+    {name:"Harun Tekin", tags:["Bursaspor","Fenerbahçe"]},
+    {name:"Cédric Bakambu", tags:["Bursaspor","Galatasaray"]},
+    {name:"Sercan Yıldırım", tags:["Bursaspor","Galatasaray"]},
+    {name:"Şener Özbayraklı", tags:["Bursaspor","Fenerbahçe","Galatasaray"]},
+    {name:"Colin Kazım-Richards", tags:["Bursaspor","Galatasaray"]},
+    {name:"Tuncay Şanlı", tags:["Bursaspor","Fenerbahçe"]},
+    {name:"Volkan Demirel", tags:["Bursaspor","Fenerbahçe"]},
+    {name:"Necati Ateş", tags:["Bursaspor","Galatasaray"]},
+    {name:"Okan Yılmaz", tags:["Bursaspor"]},
+    {name:"Pablo Batalla", tags:["Bursaspor"]},
+    {name:"Batuhan Karadeniz", tags:["Bursaspor","Beşiktaş"]}
 ];
 
 let selectedCell = null;
@@ -220,8 +217,8 @@ function buildXOX() {
     const grid = document.getElementById('xox-grid');
     grid.innerHTML = '';
     grid.appendChild(createCell('', 'xox-header'));
-    colCategories.forEach(c => grid.appendChild(createCell(c, 'xox-header')));
-    rowCategories.forEach((rowCat, r) => {
+    categories.forEach(c => grid.appendChild(createCell(c, 'xox-header')));
+    categories.forEach((rowCat, r) => {
         grid.appendChild(createCell(rowCat, 'xox-header'));
         for(let c=0; c<3; c++) {
             const cell = createCell('Seç', 'xox-cell');
@@ -244,15 +241,20 @@ function createCell(text, cls) {
 
 function openPlayerSelect(r, c, cell) {
     selectedCell = {r, c, cell, wasFilled: cell.classList.contains('filled')};
-    const rowCat = rowCategories[r];
-    const colCat = colCategories[c];
+    const rowCat = categories[r];
+    const colCat = categories[c];
     const list = document.getElementById('player-list');
     list.innerHTML = '';
-    const valid = players.filter(p => 
-        p.tags.includes('Bursaspor') &&
-        p.tags.includes(rowCat) &&
-        p.tags.includes(colCat)
-    );
+    
+    let valid = [];
+    if (rowCat === colCat) {
+        // Aynı takım: o takımda oynamış oyuncular
+        valid = players.filter(p => p.tags.includes(rowCat));
+    } else {
+        // 2 farklı takım: her ikisinde de oynamış
+        valid = players.filter(p => p.tags.includes(rowCat) && p.tags.includes(colCat));
+    }
+    
     if (valid.length === 0) {
         list.innerHTML = '<div style="padding:12px; opacity:0.8; text-align:center;">Bu kombinasyon için uygun oyuncu yok.</div>';
     } else {
@@ -294,7 +296,7 @@ function showMenu() {
 }
 function showQuiz() {
     document.getElementById('menu').classList.add('hidden');
-    document.getElementById('quiz-section').classList.add('hidden');
+    document.getElementById('quiz-section').classList.remove('hidden');
     document.getElementById('xox-section').classList.add('hidden');
     startNewQuiz();
 }
