@@ -33,14 +33,16 @@ h1 { font-size:1.8rem; font-weight:800; color:#81c784; }
 .score-big { font-size:2.8rem; font-weight:800; margin:10px 0; }
 .share { background:rgba(0,0,0,0.4); padding:12px; border-radius:10px; margin:12px 0; font-size:0.9rem; }
 .xox-grid { display:grid; grid-template-columns: 100px 1fr 1fr 1fr; gap:6px; margin:12px 0; font-size:0.72rem; text-align:center; }
-.xox-cell { background:rgba(255,255,255,0.12); border-radius:8px; padding:10px 4px; min-height:58px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-weight:600; line-height:1.2; }
+.xox-cell { background:rgba(255,255,255,0.12); border-radius:8px; padding:10px 4px; min-height:58px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-weight:600; line-height:1.2; transition:background .2s; }
 .xox-cell.filled { background:#2e7d32; font-size:0.68rem; }
+.xox-cell:hover { background:rgba(255,255,255,0.22); }
 .xox-header { font-weight:800; color:#81c784; background:rgba(0,0,0,0.45); }
 .player-list { max-height:240px; overflow-y:auto; margin:10px 0; }
 .player-item { padding:12px; background:rgba(255,255,255,0.15); margin:5px 0; border-radius:8px; cursor:pointer; }
 .player-item:active { background:rgba(255,255,255,0.3); }
 .xox-info { font-size:0.78rem; text-align:center; margin-bottom:8px; opacity:0.9; }
-.xox-progress { text-align:center; font-weight:700; color:#81c784; margin:8px 0; }
+.xox-progress { text-align:center; font-weight:700; color:#81c784; margin:8px 0; font-size:1rem; }
+.complete-msg { text-align:center; background:rgba(46,125,50,0.4); padding:10px; border-radius:10px; margin:8px 0; font-weight:700; display:none; }
 footer { text-align:center; margin-top:20px; font-size:0.7rem; opacity:0.6; }
 .hidden { display:none !important; }
 </style>
@@ -81,8 +83,9 @@ footer { text-align:center; margin-top:20px; font-size:0.7rem; opacity:0.6; }
     </div>
     <div id="xox-section" class="hidden">
         <h2 style="text-align:center; margin-bottom:6px;">Bursaspor XOX</h2>
-        <p class="xox-info">Satır + Sütun kategorisine uyan <b>Bursaspor</b> oyuncusu seç.</p>
+        <p class="xox-info">Satır + Sütun kategorisine uyan <b>Bursaspor</b> oyuncusu seç. Dolu hücreye tekrar tıklayarak değiştirebilirsin.</p>
         <div class="xox-progress" id="xox-progress">0 / 9 dolu</div>
+        <div class="complete-msg" id="complete-msg">🐊 Izgara tamamlandı! Yeşil Timsah efsanesi!</div>
         <div class="xox-grid" id="xox-grid"></div>
         <div id="player-select" class="hidden">
             <div class="player-list" id="player-list"></div>
@@ -194,7 +197,10 @@ const players = [
     {name:"Colin Kazım-Richards", tags:["Bursaspor","Galatasaray","Yabancı","Golcü"]},
     {name:"Batuhan Karadeniz", tags:["Bursaspor","Beşiktaş","Türk","Golcü"]},
     {name:"Necati Ateş", tags:["Bursaspor","Galatasaray","Türk","Golcü"]},
-    {name:"Türkmenistanlı Demirci", tags:["Bursaspor","Beşiktaş","Yabancı"]}  // örnek ekstra
+    {name:"Tuncay Şanlı", tags:["Bursaspor","Fenerbahçe","Türk","Golcü"]},
+    {name:"Volkan Demirel", tags:["Bursaspor","Fenerbahçe","Türk"]},
+    {name:"Gökhan Töre", tags:["Bursaspor","Beşiktaş","Türk"]},
+    {name:"Alfredo Kulembe Ribeiro", tags:["Bursaspor","Yabancı","Golcü"]}
 ];
 
 let selectedCell = null;
@@ -202,16 +208,19 @@ let filledCount = 0;
 
 function updateProgress() {
     document.getElementById('xox-progress').textContent = filledCount + " / 9 dolu";
+    const msg = document.getElementById('complete-msg');
+    if (filledCount === 9) {
+        msg.style.display = 'block';
+    } else {
+        msg.style.display = 'none';
+    }
 }
 
 function buildXOX() {
     const grid = document.getElementById('xox-grid');
     grid.innerHTML = '';
-    // Boş köşe
     grid.appendChild(createCell('', 'xox-header'));
-    // Sütun başlıkları
     colCategories.forEach(c => grid.appendChild(createCell(c, 'xox-header')));
-    // Satırlar
     rowCategories.forEach((rowCat, r) => {
         grid.appendChild(createCell(rowCat, 'xox-header'));
         for(let c=0; c<3; c++) {
@@ -234,8 +243,7 @@ function createCell(text, cls) {
 }
 
 function openPlayerSelect(r, c, cell) {
-    if (cell.classList.contains('filled')) return; // dolu hücreyi değiştirme (isteğe göre açılabilir)
-    selectedCell = {r, c, cell};
+    selectedCell = {r, c, cell, wasFilled: cell.classList.contains('filled')};
     const rowCat = rowCategories[r];
     const colCat = colCategories[c];
     const list = document.getElementById('player-list');
@@ -261,9 +269,10 @@ function openPlayerSelect(r, c, cell) {
 
 function selectPlayer(name) {
     if (selectedCell) {
+        const wasFilled = selectedCell.wasFilled;
         selectedCell.cell.textContent = name;
         selectedCell.cell.classList.add('filled');
-        filledCount++;
+        if (!wasFilled) filledCount++;
         updateProgress();
     }
     cancelSelect();
@@ -285,7 +294,7 @@ function showMenu() {
 }
 function showQuiz() {
     document.getElementById('menu').classList.add('hidden');
-    document.getElementById('quiz-section').classList.remove('hidden');
+    document.getElementById('quiz-section').classList.add('hidden');
     document.getElementById('xox-section').classList.add('hidden');
     startNewQuiz();
 }
