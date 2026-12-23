@@ -26,18 +26,21 @@ h1 { font-size:1.8rem; font-weight:800; color:#81c784; }
 .option:active { transform:scale(0.98); }
 .option.correct { background:#2e7d32; }
 .option.wrong { background:#c62828; }
-.next-btn, .restart-btn, .back-btn { width:100%; padding:16px; background:#43a047; color:#fff; border:none; border-radius:12px; font-size:1.1rem; font-weight:700; margin-top:12px; min-height:54px; cursor:pointer; }
+.next-btn, .restart-btn, .back-btn, .clear-btn { width:100%; padding:16px; background:#43a047; color:#fff; border:none; border-radius:12px; font-size:1.1rem; font-weight:700; margin-top:12px; min-height:54px; cursor:pointer; }
+.clear-btn { background:#558b2f; }
 .result { text-align:center; display:none; }
 .result h2 { color:#81c784; margin-bottom:10px; }
 .score-big { font-size:2.8rem; font-weight:800; margin:10px 0; }
 .share { background:rgba(0,0,0,0.4); padding:12px; border-radius:10px; margin:12px 0; font-size:0.9rem; }
-.xox-grid { display:grid; grid-template-columns: 90px 1fr 1fr 1fr; gap:6px; margin:12px 0; font-size:0.75rem; text-align:center; }
-.xox-cell { background:rgba(255,255,255,0.12); border-radius:8px; padding:10px 4px; min-height:55px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-weight:600; }
-.xox-cell.filled { background:#2e7d32; font-size:0.7rem; }
-.xox-header { font-weight:800; color:#81c784; background:rgba(0,0,0,0.4); }
-.player-list { max-height:220px; overflow-y:auto; margin:10px 0; }
+.xox-grid { display:grid; grid-template-columns: 100px 1fr 1fr 1fr; gap:6px; margin:12px 0; font-size:0.72rem; text-align:center; }
+.xox-cell { background:rgba(255,255,255,0.12); border-radius:8px; padding:10px 4px; min-height:58px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-weight:600; line-height:1.2; }
+.xox-cell.filled { background:#2e7d32; font-size:0.68rem; }
+.xox-header { font-weight:800; color:#81c784; background:rgba(0,0,0,0.45); }
+.player-list { max-height:240px; overflow-y:auto; margin:10px 0; }
 .player-item { padding:12px; background:rgba(255,255,255,0.15); margin:5px 0; border-radius:8px; cursor:pointer; }
 .player-item:active { background:rgba(255,255,255,0.3); }
+.xox-info { font-size:0.78rem; text-align:center; margin-bottom:8px; opacity:0.9; }
+.xox-progress { text-align:center; font-weight:700; color:#81c784; margin:8px 0; }
 footer { text-align:center; margin-top:20px; font-size:0.7rem; opacity:0.6; }
 .hidden { display:none !important; }
 </style>
@@ -77,13 +80,15 @@ footer { text-align:center; margin-top:20px; font-size:0.7rem; opacity:0.6; }
         </div>
     </div>
     <div id="xox-section" class="hidden">
-        <h2 style="text-align:center; margin-bottom:8px;">Bursaspor XOX</h2>
-        <p style="font-size:0.8rem; text-align:center; margin-bottom:12px; opacity:0.9;">Kutuya tıkla → sadece Bursaspor’da oynamış ve hem satır hem sütuna uyan oyuncuyu seç.</p>
+        <h2 style="text-align:center; margin-bottom:6px;">Bursaspor XOX</h2>
+        <p class="xox-info">Satır + Sütun kategorisine uyan <b>Bursaspor</b> oyuncusu seç.</p>
+        <div class="xox-progress" id="xox-progress">0 / 9 dolu</div>
         <div class="xox-grid" id="xox-grid"></div>
         <div id="player-select" class="hidden">
             <div class="player-list" id="player-list"></div>
             <button class="back-btn" onclick="cancelSelect()">İptal</button>
         </div>
+        <button class="clear-btn" onclick="clearXOX()">IZGARAYI TEMİZLE</button>
         <button class="back-btn" onclick="showMenu()">MENÜYE DÖN</button>
     </div>
 </div>
@@ -171,26 +176,43 @@ function showResult() {
     document.getElementById('share').textContent = "Bursaspor Trivia: " + correct + "/" + currentQuestions.length + " doğru · " + score + " puan! 🐊";
 }
 document.getElementById('restart').onclick = startNewQuiz;
-const categories = ["Galatasaray", "Fenerbahçe", "Türkiye Kupası"];
+
+// --- XOX (Immaculate Grid tarzı) ---
+const rowCategories = ["Fenerbahçe", "Galatasaray", "Beşiktaş"];
+const colCategories = ["Yabancı", "Türk", "Golcü"];
+
 const players = [
-    {name:"Elvir Baljić", tags:["Bursaspor","Fenerbahçe","Galatasaray"]},
-    {name:"Fernandão", tags:["Bursaspor","Fenerbahçe"]},
-    {name:"Pablo Batalla", tags:["Bursaspor","Süper Lig"]},
-    {name:"Okan Yılmaz", tags:["Bursaspor","Süper Lig"]},
-    {name:"Serdar Aziz", tags:["Bursaspor","Galatasaray"]},
-    {name:"Harun Tekin", tags:["Bursaspor","Fenerbahçe"]},
-    {name:"Cédric Bakambu", tags:["Bursaspor","Galatasaray"]},
-    {name:"Sercan Yıldırım", tags:["Bursaspor","Galatasaray"]},
-    {name:"Şener Özbayraklı", tags:["Bursaspor","Fenerbahçe","Galatasaray"]},
-    {name:"Colin Kazım-Richards", tags:["Bursaspor","Galatasaray"]}
+    {name:"Elvir Baljić", tags:["Bursaspor","Fenerbahçe","Galatasaray","Yabancı","Golcü"]},
+    {name:"Fernandão", tags:["Bursaspor","Fenerbahçe","Yabancı","Golcü"]},
+    {name:"Pablo Batalla", tags:["Bursaspor","Yabancı","Golcü"]},
+    {name:"Okan Yılmaz", tags:["Bursaspor","Türk","Golcü"]},
+    {name:"Serdar Aziz", tags:["Bursaspor","Galatasaray","Türk"]},
+    {name:"Harun Tekin", tags:["Bursaspor","Fenerbahçe","Türk"]},
+    {name:"Cédric Bakambu", tags:["Bursaspor","Galatasaray","Yabancı","Golcü"]},
+    {name:"Sercan Yıldırım", tags:["Bursaspor","Galatasaray","Türk","Golcü"]},
+    {name:"Şener Özbayraklı", tags:["Bursaspor","Fenerbahçe","Galatasaray","Türk"]},
+    {name:"Colin Kazım-Richards", tags:["Bursaspor","Galatasaray","Yabancı","Golcü"]},
+    {name:"Batuhan Karadeniz", tags:["Bursaspor","Beşiktaş","Türk","Golcü"]},
+    {name:"Necati Ateş", tags:["Bursaspor","Galatasaray","Türk","Golcü"]},
+    {name:"Türkmenistanlı Demirci", tags:["Bursaspor","Beşiktaş","Yabancı"]}  // örnek ekstra
 ];
+
 let selectedCell = null;
+let filledCount = 0;
+
+function updateProgress() {
+    document.getElementById('xox-progress').textContent = filledCount + " / 9 dolu";
+}
+
 function buildXOX() {
     const grid = document.getElementById('xox-grid');
     grid.innerHTML = '';
+    // Boş köşe
     grid.appendChild(createCell('', 'xox-header'));
-    categories.forEach(c => grid.appendChild(createCell(c, 'xox-header')));
-    categories.forEach((rowCat, r) => {
+    // Sütun başlıkları
+    colCategories.forEach(c => grid.appendChild(createCell(c, 'xox-header')));
+    // Satırlar
+    rowCategories.forEach((rowCat, r) => {
         grid.appendChild(createCell(rowCat, 'xox-header'));
         for(let c=0; c<3; c++) {
             const cell = createCell('Seç', 'xox-cell');
@@ -200,17 +222,22 @@ function buildXOX() {
             grid.appendChild(cell);
         }
     });
+    filledCount = 0;
+    updateProgress();
 }
+
 function createCell(text, cls) {
     const d = document.createElement('div');
     d.className = cls;
     d.textContent = text;
     return d;
 }
+
 function openPlayerSelect(r, c, cell) {
+    if (cell.classList.contains('filled')) return; // dolu hücreyi değiştirme (isteğe göre açılabilir)
     selectedCell = {r, c, cell};
-    const rowCat = categories[r];
-    const colCat = categories[c];
+    const rowCat = rowCategories[r];
+    const colCat = colCategories[c];
     const list = document.getElementById('player-list');
     list.innerHTML = '';
     const valid = players.filter(p => 
@@ -219,7 +246,7 @@ function openPlayerSelect(r, c, cell) {
         p.tags.includes(colCat)
     );
     if (valid.length === 0) {
-        list.innerHTML = '<div style="padding:12px; opacity:0.8">Bu kombinasyon için uygun oyuncu yok (demo veri).</div>';
+        list.innerHTML = '<div style="padding:12px; opacity:0.8; text-align:center;">Bu kombinasyon için uygun oyuncu yok.</div>';
     } else {
         valid.forEach(p => {
             const item = document.createElement('div');
@@ -231,17 +258,26 @@ function openPlayerSelect(r, c, cell) {
     }
     document.getElementById('player-select').classList.remove('hidden');
 }
+
 function selectPlayer(name) {
     if (selectedCell) {
         selectedCell.cell.textContent = name;
         selectedCell.cell.classList.add('filled');
+        filledCount++;
+        updateProgress();
     }
     cancelSelect();
 }
+
 function cancelSelect() {
     document.getElementById('player-select').classList.add('hidden');
     selectedCell = null;
 }
+
+function clearXOX() {
+    buildXOX();
+}
+
 function showMenu() {
     document.getElementById('menu').classList.remove('hidden');
     document.getElementById('quiz-section').classList.add('hidden');
