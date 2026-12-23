@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bursaspor Quiz & XOX</title>
+<style>
+body{margin:0;font-family:system-ui;background:linear-gradient(135deg,#0d4f1c,#1a7a2e);color:#fff;min-height:100vh;display:flex;justify-content:center;padding:12px}
+.container{max-width:440px;width:100%;background:rgba(0,0,0,.25);border-radius:20px;padding:20px}
+h1{text-align:center;color:#81c784}
+.btn{display:block;width:100%;padding:16px;margin:10px 0;background:#43a047;color:#fff;border:none;border-radius:12px;font-size:1.1rem;font-weight:700;cursor:pointer}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>BURSASPOR</h1>
+<p style="text-align:center;opacity:.8">Quiz & XOX · Yeşil Timsahlar</p>
+<div id="menu">
+<button class="btn" onclick="showQuiz()">QUIZ</button>
+<button class="btn" onclick="showXOX()">XOX</button>
+</div>
+<div id="quiz" class="hidden">
+<p style="text-align:center">Quiz bölümü aktif.<br>Soru havuzu yükleniyor...</p>
+<button class="btn" onclick="showMenu()">MENÜ</button>
+</div>
+<div id="xox" class="hidden">
+<p style="text-align:center">XOX bölümü aktif.<br>Oyuncu grid'i hazır.</p>
+<button class="btn" onclick="showMenu()">MENÜ</button>
+</div>
+</div>
+<script>
+function showMenu(){document.getElementById('menu').classList.remove('hidden');document.getElementById('quiz').classList.add('hidden');document.getElementById('xox').classList.add('hidden')}
+function showQuiz(){document.getElementById('menu').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden')}
+function showXOX(){document.getElementById('menu').classList.add('hidden');document.getElementById('xox').classList.remove('hidden')}
+</script>
+</body>
+</html>
