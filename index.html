@@ -297,8 +297,33 @@ nextGoalDuel();
 function nextGoalDuel(){
 if(goalPlayers.length<2)return;
 if(goalRemaining.length<2)goalRemaining=shuffle([...goalPlayers]);
-let a=goalRemaining.pop(),b=goalRemaining.pop(),pair=[a.name,b.name].sort().join("|");
-if(pair===goalLastPair&&goalRemaining.length>=2){goalRemaining.unshift(b);b=goalRemaining.pop();pair=[a.name,b.name].sort().join("|");}
+let a=null,b=null,pair="";
+for(let tries=0;tries<goalPlayers.length*2;tries++){
+ if(goalRemaining.length<2)goalRemaining=shuffle([...goalPlayers]);
+ const candidateA=goalRemaining.pop();
+ const candidateIndex=goalRemaining.findIndex(p=>p.goals!==candidateA.goals);
+ if(candidateIndex>=0){
+  a=candidateA;b=goalRemaining.splice(candidateIndex,1)[0];
+  pair=[a.name,b.name].sort().join("|");
+  if(pair===goalLastPair&&goalRemaining.length>=2){
+   goalRemaining.push(b);goalRemaining.unshift(a);a=null;b=null;continue;
+  }
+  break;
+ }
+ goalRemaining.push(candidateA);
+ if(goalRemaining.every(p=>p.goals===goalRemaining[0].goals))break;
+}
+if(!a||!b){
+ const groups=new Map();
+ goalPlayers.forEach(p=>{if(!groups.has(p.goals))groups.set(p.goals,[]);groups.get(p.goals).push(p)});
+ const eligible=[...groups.values()].filter(g=>g.length).map(g=>g[0]);
+ if(eligible.length<2){$("goalStatus").textContent="Farklı gol sayısına sahip yeterli futbolcu bulunamadı.";return}
+ a=eligible[Math.floor(Math.random()*eligible.length)];
+ const others=eligible.filter(p=>p.goals!==a.goals);
+ b=others[Math.floor(Math.random()*others.length)];
+ goalRemaining=shuffle(goalPlayers.filter(p=>p!==a&&p!==b));
+ pair=[a.name,b.name].sort().join("|");
+}
 goalLastPair=pair;goalA=a;goalB=b;goalAnswered=false;
 $("goalNameA").textContent=a.name;$("goalNameB").textContent=b.name;
 $("goalMetaA").textContent="";
@@ -313,14 +338,13 @@ $("goalHighScore").textContent="En yüksek skor: "+goalHighScore;
 function answerGoalDuel(which){
 if(goalAnswered||!goalA||!goalB)return;goalAnswered=true;
 const chosen=which==="A"?goalA:goalB;
-const tied=goalA.goals===goalB.goals;
-const correct=tied||chosen===(goalA.goals>goalB.goals?goalA:goalB);
+const correct=chosen===(goalA.goals>goalB.goals?goalA:goalB);
 $("goalPickA").disabled=true;$("goalPickB").disabled=true;
 $("goalCountA").textContent=goalA.goals+" gol";$("goalCountB").textContent=goalB.goals+" gol";
 if(correct){
  goalScore++;
  if(goalScore>goalHighScore){goalHighScore=goalScore;try{localStorage.setItem("timsahArenaGoalHighScore",String(goalHighScore));}catch(e){}}
- $("goalFeedback").textContent=tied?"Gol sayıları eşit! Doğru kabul edildi. +1 puan.":"Doğru tahmin! +1 puan.";
+ $("goalFeedback").textContent="Doğru tahmin! +1 puan.";
  setTimeout(()=>{if(goalAnswered)nextGoalDuel();},850);
 }else{
  const higher=goalA.goals>goalB.goals?goalA:goalB;
