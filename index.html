@@ -52,6 +52,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px 8px}
 </section>
 <section id="quiz" class="panel" hidden>
 <div class="quiztop"><span id="qcount">Soru 1 / 15</span><span id="qscore">Doğru: 0</span></div>
+<p class="muted">1000 soruluk havuzdan her oyunda rastgele 15 soru seçilir.</p>
 <div id="question"></div><div id="answers" class="answers"></div><div id="qfeedback" class="muted" aria-live="polite"></div>
 <div class="actions"><button id="next" class="primary" hidden>Sonraki soru</button><button id="again" class="primary" hidden>Yeniden çöz</button></div>
 </section>
@@ -65,6 +66,8 @@ let tags={};
 const eraTag=year=>year<1980?"1980 öncesi doğan":year<1990?"1980'lerde doğan":year<2000?"1990'larda doğan":"2000 ve sonrası doğan";
 function loadPlayers(){return fetch("./players-all.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("Oyuncu verisi yüklenemedi");return r.json()}).then(data=>{
   players=data.map(x=>[x.name,x.position,[...x.country.split(",").map(v=>v.trim()),eraTag(Number(x.birth.slice(-4)))]]);
+  buildQuizBank(data);
+  startQuiz();
   [...new Set(players.map(p=>p[1]))].forEach(p=>positions[p]=p);
   [...new Set(players.flatMap(p=>p[2]))].forEach(t=>tags[t]=t);
   $("poolInfo").textContent=players.length+" futbolcu XOX havuzuna yüklendi.";
@@ -108,7 +111,7 @@ $("pass").onclick=()=>{if(vsComputer&&turn==="O")return;switchTurn();$("message"
 $("opponentMode").onchange=()=>{const friend=$("opponentMode").value==="friend";$("teamNamesField").hidden=!friend;$("setupTitle").textContent=friend?"Takım isimlerini belirleyin":"Bilgisayara karşı oyna";$("setupDescription").textContent=friend?"İki takımın adını girin.":"Takım adı gerekmiyor; sen X, bilgisayar O olarak oynayacak.";};
 $("opponentMode").dispatchEvent(new Event("change"));
 $("startXox").onclick=()=>{const computer=$("opponentMode").value==="computer",x=computer?"Sen":$("teamX").value.trim(),o=computer?"Bilgisayar":$("teamO").value.trim();if(!computer&&(!x||!o)){ $("setupMessage").textContent="Lütfen iki takımın da ismini yazın.";return}if(!players.length){$("setupMessage").textContent="Futbolcu listesi yükleniyor, biraz bekleyin.";return}vsComputer=computer;teamNames={X:x,O:o};xoxStarted=true;$("setupMessage").textContent="";$("teamSetup").hidden=true;$("gameArea").hidden=false;newGame()};
-const questions=[
+let questions=[
 ["Bursaspor Süper Lig şampiyonluğunu hangi sezonda kazandı?","2009-10","2007-08","2010-11","2012-13"],
 ["Şampiyon takımın teknik direktörü kimdi?","Ertuğrul Sağlam","Şenol Güneş","Samet Aybaba","Christoph Daum"],
 ["Şampiyonluk sezonunda ligi ikinci bitiren takım hangisiydi?","Fenerbahçe","Galatasaray","Beşiktaş","Trabzonspor"],
@@ -135,6 +138,33 @@ const questions=[
 ["2010-11 Şampiyonlar Ligi'nde Bursaspor'un grubunda hangi takım vardı?","Manchester United","Real Madrid","Milan","Bayern Münih"],
 ["Bursaspor'un renkleri hangileridir?","Yeşil-beyaz","Sarı-lacivert","Bordo-mavi","Kırmızı-beyaz"]
 ];
+function buildQuizBank(playerData){
+ const positionPool=[...new Set(playerData.map(p=>p.position))];
+ const countryPool=[...new Set(playerData.map(p=>p.country))];
+ const eraPool=["1980 öncesi doğan","1980'lerde doğan","1990'larda doğan","2000 ve sonrası doğan"];
+ const makeQuestion=(prompt,correct,pool)=>{
+   const wrong=shuffle(pool.filter(v=>v!==correct)).slice(0,3);
+   return wrong.length===3?[prompt,correct,...wrong]:null;
+ };
+ const playerQuestions=[];
+ const extraQuestions=[];
+ playerData.forEach(p=>{
+   const birthYear=Number(p.birth.slice(-4));
+   const era=eraTag(birthYear);
+   const positionQuestion=makeQuestion(p.name+" hangi mevkide oynadı?",p.position,positionPool);
+   if(positionQuestion)playerQuestions.push(positionQuestion);
+   const eraQuestion=makeQuestion(p.name+" hangi dönemde doğdu?",era,eraPool);
+   const countryQuestion=makeQuestion(p.name+" hangi ülke veya ülkelerle ilişkilidir?",p.country,countryPool);
+   if(eraQuestion)extraQuestions.push(eraQuestion);
+   if(countryQuestion)extraQuestions.push(countryQuestion);
+ });
+ // 25 temel Bursaspor sorusu + her futbolcu için bir mevki sorusu
+ // + 317 ek doğum dönemi/ülke sorusu = tam 1000 soru.
+ questions=[...questions,...playerQuestions,...shuffle(extraQuestions).slice(0,317)];
+ $("qcount").textContent="Soru havuzu: "+questions.length+" · Her oyunda 15 soru";
+ if(questions.length!==1000) $("qfeedback").textContent="Soru havuzu hazırlanırken veri kontrolü gerekiyor.";
+}
+
 let quizOrder=[],qi=0,score=0,locked=false;
 function startQuiz(){quizOrder=shuffle(questions).slice(0,15);qi=0;score=0;showQuestion()}
 function showQuestion(){locked=false;$("qfeedback").textContent="";$("next").hidden=true;$("again").hidden=true;if(qi>=quizOrder.length){$("qcount").textContent="Quiz tamamlandı";$("qscore").textContent="";$("question").innerHTML='<div class="score">'+score+' / 15</div><h2>'+ (score>=12?"Muhteşem! Tam bir Timsah.":score>=8?"Güzel mücadele!":"Rövanş zamanı!")+'</h2>';$("answers").innerHTML="";$("again").hidden=false;return}let q=quizOrder[qi];$("qcount").textContent="Soru "+(qi+1)+" / 15";$("qscore").textContent="Doğru: "+score;$("question").textContent=q[0];$("answers").innerHTML="";shuffle(q.slice(1)).forEach((a,i)=>{let bt=document.createElement("button");bt.textContent=a;bt.onclick=()=>answer(bt,a,q[1]);$("answers").append(bt)})}
