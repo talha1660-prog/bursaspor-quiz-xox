@@ -62,14 +62,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px 8px}
 <section id="goals" class="panel" hidden>
 <h2>Gol Düellosu</h2>
 <p class="muted">Bursaspor A Takımı'nda daha fazla gol atan futbolcuyu seç. Doğru tahmin puan kazandırır. Yalnızca gol sayısı kayıtlı oyuncular eşleştirilir.</p>
-<div class="score-row"><strong id="goalScore">Puan: 0</strong><strong id="goalRound">Tur: 1</strong></div>
+<div class="score-row"><strong id="goalScore">Skor: 0</strong><strong id="goalHighScore">En yüksek skor: 0</strong></div>
 <div id="goalMatch" class="goal-match" aria-live="polite">
 <div class="goal-player"><h3 id="goalNameA">Yükleniyor…</h3><p id="goalMetaA" class="muted"></p><button id="goalPickA" class="primary">Daha çok gol attı</button><div id="goalCountA" class="goal-count"></div></div>
 <div class="goal-vs">VS</div>
 <div class="goal-player"><h3 id="goalNameB">—</h3><p id="goalMetaB" class="muted"></p><button id="goalPickB" class="primary">Daha çok gol attı</button><div id="goalCountB" class="goal-count"></div></div>
 </div>
 <p id="goalFeedback" class="muted" aria-live="polite"></p>
-<button id="goalNext" class="primary" hidden>Sonraki düello</button>
+<button id="goalNext" class="primary" hidden>Sonraki düello</button><button id="goalReplay" class="primary" hidden>Tekrar oyna</button>
 <p id="goalStatus" class="muted"></p>
 </section>
 <footer>BURSA'NIN TAKIMI · YEŞİL BEYAZ</footer>
@@ -284,7 +284,8 @@ function answer(btn,a,right){if(locked)return;locked=true;[...$("answers").child
 $("next").onclick=()=>{qi++;showQuestion()};$("again").onclick=startQuiz;
 function tab(which){const q=which==="quiz",g=which==="goals";$("xox").hidden=q||g;$("quiz").hidden=!q;$("goals").hidden=!g;if(!q&&!g)showXoxSetup();$("tabx").classList.toggle("active",!q&&!g);$("tabq").classList.toggle("active",q);$("tabg").classList.toggle("active",g);if(q&&!quizOrder.length)startQuiz();if(g)loadGoalData()}
 $("tabx").onclick=()=>tab("xox");$("tabq").onclick=()=>tab("quiz");$("tabg").onclick=()=>tab("goals");
-let goalDataLoaded=false,goalPlayers=[],goalA=null,goalB=null,goalScore=0,goalRound=1,goalAnswered=false,goalLastPair="";
+let goalDataLoaded=false,goalPlayers=[],goalA=null,goalB=null,goalScore=0,goalHighScore=0,goalAnswered=false,goalLastPair="";
+try{goalHighScore=Number(localStorage.getItem("timsahArenaGoalHighScore")||0)||0;}catch(e){}
 function loadGoalData(){if(goalDataLoaded){if(!goalA)nextGoalDuel();return}
 $("goalStatus").textContent="Gol verileri yükleniyor…";
 fetch("./bursaspor-goals.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("Gol verisi yüklenemedi");return r.json()}).then(data=>{
@@ -304,19 +305,36 @@ $("goalMetaB").textContent=[b.position,b.birth].filter(Boolean).join(" · ");
 $("goalCountA").textContent="";$("goalCountB").textContent="";
 $("goalPickA").disabled=false;$("goalPickB").disabled=false;
 $("goalFeedback").textContent="Sence hangisi daha çok gol attı?";
-$("goalNext").hidden=true;$("goalScore").textContent="Puan: "+goalScore;$("goalRound").textContent="Tur: "+goalRound;
+$("goalNext").hidden=true;$("goalReplay").hidden=true;
+$("goalScore").textContent="Skor: "+goalScore;
+$("goalHighScore").textContent="En yüksek skor: "+goalHighScore;
 }
 function answerGoalDuel(which){
 if(goalAnswered||!goalA||!goalB)return;goalAnswered=true;
 const chosen=which==="A"?goalA:goalB,correct=goalA.goals===goalB.goals?null:(goalA.goals>goalB.goals?goalA:goalB);
 const aButton=$("goalPickA"),bButton=$("goalPickB");aButton.disabled=true;bButton.disabled=true;
 $("goalCountA").textContent=goalA.goals+" gol";$("goalCountB").textContent=goalB.goals+" gol";
-if(correct&&chosen===correct){goalScore++;$("goalFeedback").textContent="Doğru tahmin! +1 puan."}
-else if(!correct){$("goalFeedback").textContent="İki futbolcunun gol sayısı eşit. Puan değişmedi."}
-else{$("goalFeedback").textContent="Yanlış tahmin. Daha fazla gol atan: "+correct.name+" ("+correct.goals+" gol)."}
-$("goalScore").textContent="Puan: "+goalScore;
-$("goalNext").hidden=false;goalRound++;$("goalRound").textContent="Tur: "+(goalRound-1);
+if(correct&&chosen===correct){
+ goalScore++;
+ if(goalScore>goalHighScore){goalHighScore=goalScore;try{localStorage.setItem("timsahArenaGoalHighScore",String(goalHighScore));}catch(e){}}
+ $("goalFeedback").textContent="Doğru tahmin! +1 puan.";
+ $("goalNext").hidden=false;
+}else if(!correct){
+ $("goalFeedback").textContent="Gol sayıları eşit. Bu düello puan kazandırmadı; oyun sona erdi.";
+ endGoalGame();
+}else{
+ $("goalFeedback").textContent="Yanlış tahmin! Daha fazla gol atan: "+correct.name+" ("+correct.goals+" gol).";
+ endGoalGame();
+}
+$("goalScore").textContent="Skor: "+goalScore;
+$("goalHighScore").textContent="En yüksek skor: "+goalHighScore;
+}
+function endGoalGame(){
+ $("goalNext").hidden=true;
+ $("goalReplay").hidden=false;
+ $("goalFeedback").textContent+=" Final skorun: "+goalScore+".";
 }
 $("goalPickA").onclick=()=>answerGoalDuel("A");$("goalPickB").onclick=()=>answerGoalDuel("B");$("goalNext").onclick=nextGoalDuel;
+$("goalReplay").onclick=()=>{goalScore=0;nextGoalDuel();$("goalScore").textContent="Skor: 0";};
 showXoxSetup();startQuiz();loadPlayers();
 </script></body></html>
