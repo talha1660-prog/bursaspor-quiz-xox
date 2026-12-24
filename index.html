@@ -134,9 +134,18 @@ function newGame(){
    }
  }
  if(!found){
-   $("message").textContent="Uygun XOX tahtası oluşturulamadı. Futbolcu verilerini kontrol etmek gerekiyor.";
-   $("board").innerHTML="";return;
+   // Kullanıcıya kategori üretim hatası gösterme; yeni kombinasyonla otomatik dene.
+   $("message").textContent="Yeni tahta hazırlanıyor…";
+   $("board").innerHTML="";
+   if(!window.__xoxBoardRetry){window.__xoxBoardRetry=0;}
+   window.__xoxBoardRetry++;
+   if(window.__xoxBoardRetry<=8){setTimeout(()=>newGame(),80);return;}
+   window.__xoxBoardRetry=0;
+   // Son güvenlik ağı: aynı veri havuzundan yeni bir rastgele kombinasyonla tekrar başlat.
+   setTimeout(()=>newGame(),500);
+   return;
  }
+ window.__xoxBoardRetry=0;
  board=Array(9).fill(null);turn="X";selected=null;finished=false;
  $("message").textContent=playable?"İlk hamle sende! Tahtadan bir kutu seç.":"Yeni tahta hazır. İlk hamle sende!";
  render();
