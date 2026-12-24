@@ -1,0 +1,14 @@
+{
+  "scope": "Bursaspor A Takımı",
+  "note": "Listede bulunmayan oyuncular golsüz kabul edilmez. Eksik veri sıfır gol olarak yorumlanmaz.",
+  "players": [
+    {
+      "name": "Ahmet İlhan Özek",
+      "goals": 11,
+      "position": "Sağ Kanat",
+      "country": "Türkiye",
+      "birth": "01/01/1988",
+      "source": "Kullanıcının bu sohbette paylaştığı Bursaspor A Takımı gol listesi"
+    }
+  ]
+}
