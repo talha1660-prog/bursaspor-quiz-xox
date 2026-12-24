@@ -103,7 +103,7 @@ function stopMoveTimer(){if(moveTimer){clearInterval(moveTimer);moveTimer=null;}
 function startMoveTimer(){stopMoveTimer();const limit=Number($("moveTime").value);const track=$("timerTrack"),fill=$("timerFill");if(!limit){remainingMoveSeconds=0;$("timerDisplay").textContent="Hamle süresi: Süresiz";track.hidden=true;fill.style.width="100%";fill.classList.remove("low");return;}track.hidden=false;remainingMoveSeconds=limit;moveDeadline=Date.now()+limit*1000;const tick=()=>{const left=Math.max(0,moveDeadline-Date.now());remainingMoveSeconds=Math.ceil(left/1000);const pct=Math.max(0,left/(limit*1000)*100);fill.style.width=pct+"%";fill.classList.toggle("low",pct<=25);$("timerDisplay").textContent="Kalan hamle süresi: "+remainingMoveSeconds+" saniye";if(left<=0){stopMoveTimer();if(finished)return;selected=null;switchTurn();$("message").textContent="Süre doldu! Hamle hakkı rakibe geçti.";render();}};tick();moveTimer=setInterval(tick,100); }
 function showXoxSetup(){if(!xoxStarted){$("teamSetup").hidden=false;$("gameArea").hidden=true;}}
 function valid(p,i){return p[1]===rowTags[Math.floor(i/3)]&&p[2].some(t=>t===colTags[i%3])}
-function canCompleteBoard(){const used=new Set(board.filter(Boolean).map(v=>v.name));const empty=board.map((v,i)=>v?null:i).filter(i=>i!==null);const candidates=empty.map(i=>players.filter(p=>!used.has(p[0])&&valid(p,i)).map(p=>p[0]));if(candidates.some(a=>!a.length))return false;const order=candidates.map((a,i)=>({i,a})).sort((a,b)=>a.a.length-b.a.length);const assigned=new Map();function match(k,seen){for(const name of order[k].a){if(seen.has(name))continue;seen.add(name);if(!assigned.has(name)||match(assigned.get(name),seen)){assigned.set(name,k);return true;}}return false;}for(let k=0;k<order.length;k++)if(!match(k,new Set()))return false;return true;}
+function canCompleteBoard(){const empty=board.map((v,i)=>v?null:i).filter(i=>i!==null);return empty.every(i=>players.some(p=>valid(p,i)));}
 function newGame(){
  if(!players.length){$("poolInfo").textContent="658 futbolcu yükleniyor…";return false}
  stopMoveTimer();
@@ -153,11 +153,10 @@ function switchTurn(){
 }
 function computerTurn(){
  if(!vsComputer||turn!=="O"||finished||!xoxStarted)return;
- const used=new Set(board.filter(Boolean).map(v=>v.name));
  const options=[];
  board.forEach((v,i)=>{
    if(v)return;
-   const available=players.filter(p=>!used.has(p[0])&&valid(p,i));
+   const available=players.filter(p=>valid(p,i));
    if(available.length)options.push({i,p:available[Math.floor(Math.random()*available.length)]});
  });
  if(!options.length){
@@ -195,14 +194,14 @@ function computerTurn(){
  selected=pick.i;
  // Kolay ve orta seviyede bilgisayar bazen hücreye uymayan futbolcu tahmin eder.
  const wrongChance=difficulty==="easy"?0.20:difficulty==="medium"?0.05:0;
- const wrongPlayers=players.filter(p=>!used.has(p[0])&&!valid(p,pick.i));
+ const wrongPlayers=players.filter(p=>!valid(p,pick.i));
  if(wrongPlayers.length&&Math.random()<wrongChance){
    choose(wrongPlayers[Math.floor(Math.random()*wrongPlayers.length)]);
  }else{
    choose(pick.p);
  }
 }
-function choose(p){if(vsComputer&&turn==="O"&&selected===null)return;if(selected===null){$("message").textContent="Önce tahtadan bir kutu seçmelisin. Hamle iptal edildi.";return}if(board.some(v=>v&&v.name===p[0])){$("message").textContent="Bu futbolcu zaten kullanıldı. Hamle iptal edildi; tekrar dene.";$("player").value="";$("suggest").innerHTML="";return}if(!valid(p,selected)){$("player").value="";$("suggest").innerHTML="";selected=null;switchTurn();$("message").textContent="Yanlış cevap! Sıra rakibe geçti." ;render();return}board[selected]={mark:turn,name:p[0]};let win=lines.find(line=>line.every(i=>board[i]&&board[i].mark===turn));if(win){finished=true;stopMoveTimer();selected=null;$("message").textContent=teamNames[turn]+" ("+turn+") kazandı! Teksas ayağa!";render(win)}else if(board.every(Boolean)){finished=true;stopMoveTimer();selected=null;$("message").textContent="Berabere!";render()}else if(!canCompleteBoard()){stopMoveTimer();$("message").textContent="Kalan kutuların tamamı doldurulamıyor. Yeni tahta hazırlanıyor…";newGame();$("message").textContent="Kalan kutular doldurulamayacağı için tahta otomatik yenilendi.";}else{$("message").textContent="Doğru cevap!";switchTurn();render()}}
+function choose(p){if(vsComputer&&turn==="O"&&selected===null)return;if(selected===null){$("message").textContent="Önce tahtadan bir kutu seçmelisin. Hamle iptal edildi.";return}if(!valid(p,selected)){$("player").value="";$("suggest").innerHTML="";selected=null;switchTurn();$("message").textContent="Yanlış cevap! Sıra rakibe geçti." ;render();return}board[selected]={mark:turn,name:p[0]};let win=lines.find(line=>line.every(i=>board[i]&&board[i].mark===turn));if(win){finished=true;stopMoveTimer();selected=null;$("message").textContent=teamNames[turn]+" ("+turn+") kazandı! Teksas ayağa!";render(win)}else if(board.every(Boolean)){finished=true;stopMoveTimer();selected=null;$("message").textContent="Berabere!";render()}else if(!canCompleteBoard()){stopMoveTimer();$("message").textContent="Kalan kutuların tamamı doldurulamıyor. Yeni tahta hazırlanıyor…";newGame();$("message").textContent="Kalan kutular doldurulamayacağı için tahta otomatik yenilendi.";}else{$("message").textContent="Doğru cevap!";switchTurn();render()}}
 $("player").addEventListener("input",e=>{if(vsComputer&&turn==="O")return;let q=norm(e.target.value);$("suggest").innerHTML="";if(q.length<2)return;let matches=players.filter(p=>norm(p[0]).includes(q)).slice(0,10);matches.forEach(p=>{let bt=document.createElement("button");bt.textContent=p[0];bt.onclick=()=>choose(p);$("suggest").append(bt)});if(!matches.length)$("suggest").textContent="Eşleşme bulunamadı."});
 $("pass").onclick=()=>{if(vsComputer&&turn==="O")return;switchTurn();$("message").textContent="Pas geçildi.";render()};$("restart").onclick=newGame;
 $("opponentMode").onchange=()=>{const friend=$("opponentMode").value==="friend";$("teamNamesField").hidden=!friend;$("difficultyWrap").hidden=friend;$("setupTitle").textContent=friend?"Takım isimlerini belirleyin":"Bilgisayara karşı oyna";$("setupDescription").textContent=friend?"İki takımın adını girin.":"Takım adı gerekmiyor; sen X, bilgisayar O olarak oynayacak.";};
