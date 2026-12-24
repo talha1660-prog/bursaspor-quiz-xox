@@ -106,22 +106,41 @@ function valid(p,i){return p[1]===rowTags[Math.floor(i/3)]&&p[2].some(t=>t===col
 function canCompleteBoard(){const used=new Set(board.filter(Boolean).map(v=>v.name));const empty=board.map((v,i)=>v?null:i).filter(i=>i!==null);const candidates=empty.map(i=>players.filter(p=>!used.has(p[0])&&valid(p,i)).map(p=>p[0]));if(candidates.some(a=>!a.length))return false;const order=candidates.map((a,i)=>({i,a})).sort((a,b)=>a.a.length-b.a.length);const assigned=new Set();function match(k,seen){for(const name of order[k].a){if(seen.has(name))continue;seen.add(name);if(!assigned.has(name)||match(assigned.get(name),seen)){assigned.set(name,k);return true;}}return false;}for(let k=0;k<order.length;k++)if(!match(k,new Set()))return false;return true;}
 function newGame(){
  if(!players.length){$("poolInfo").textContent="658 futbolcu yükleniyor…";return}
+ stopMoveTimer();
  const rowChoices=shuffle(Object.keys(positions));
  const colChoices=shuffle(Object.keys(tags));
- let found=false;
- for(let attempt=0;attempt<2500&&!found;attempt++){
-   const rr=shuffle(rowChoices).slice(0,3), cc=shuffle(colChoices).slice(0,3);
-   if(rr.every(r=>cc.every(c=>players.some(p=>p[1]===r&&p[2].includes(c))))){rowTags=rr;colTags=cc;found=true;}
+ const decades=["1980 öncesi doğan","1980'lerde doğan","1990'larda doğan","2000 ve sonrası doğan"];
+ let found=false, playable=false;
+ board=Array(9).fill(null);turn="X";selected=null;finished=false;
+ // Tahtayı özyinelemeli çağrılarla değil, sınırlı denemelerle üret.
+ for(let attempt=0;attempt<5000;attempt++){
+   const rr=shuffle(rowChoices).slice(0,3);
+   const cc=shuffle(colChoices).slice(0,3);
+   if(rr.length!==3||cc.length!==3)continue;
+   if(!rr.every(r=>cc.every(col=>players.some(p=>p[1]===r&&p[2].includes(col)))))continue;
+   rowTags=rr;colTags=cc;found=true;
+   if(canCompleteBoard()){playable=true;break;}
  }
- if(!found){
-   const decades=["1980 öncesi doğan","1980'lerde doğan","1990'larda doğan","2000 ve sonrası doğan"];
-   for(const rr of [rowChoices.slice(0,3),rowChoices.slice(3,6),rowChoices.slice(6,9)]){
-     const cc=decades.filter(c=>rr.every(r=>players.some(p=>p[1]===r&&p[2].includes(c)))).slice(0,3);
-     if(rr.length===3&&cc.length===3){rowTags=rr;colTags=cc;found=true;break;}
+ // Tam eşleşme bulunamasa bile her hücresi cevaplanabilir bir tahta göster.
+ if(!found||!playable){
+   found=false;
+   const rowSets=[];
+   for(let i=0;i+2<rowChoices.length;i++)rowSets.push(rowChoices.slice(i,i+3));
+   for(const rr of rowSets){
+     const validCols=colChoices.filter(col=>rr.every(r=>players.some(p=>p[1]===r&&p[2].includes(col))));
+     if(validCols.length>=3){
+       rowTags=rr;colTags=shuffle(validCols).slice(0,3);found=true;break;
+     }
    }
  }
- if(!found){$("message").textContent="Uygun XOX kategorileri oluşturulamadı.";return}
- stopMoveTimer();board=Array(9).fill(null);turn="X";selected=null;finished=false;if(!canCompleteBoard()){boardBuildAttempts++;if(boardBuildAttempts<1000)return newGame();boardBuildAttempts=0;$("message").textContent="Doldurulabilir bir tahta oluşturulamadı. Lütfen yeniden başlat.";return;}boardBuildAttempts=0;$("message").textContent="";render();if(xoxStarted)startMoveTimer();
+ if(!found){
+   $("message").textContent="Uygun XOX tahtası oluşturulamadı. Futbolcu verilerini kontrol etmek gerekiyor.";
+   $("board").innerHTML="";return;
+ }
+ board=Array(9).fill(null);turn="X";selected=null;finished=false;
+ $("message").textContent=playable?"İlk hamle sende! Tahtadan bir kutu seç.":"Yeni tahta hazır. İlk hamle sende!";
+ render();
+ if(xoxStarted&&!(vsComputer&&turn==="O"))startMoveTimer();
 }
 function render(win=[]){let b=$("board");b.hidden=false;b.style.display="grid";b.innerHTML="<div></div>";colTags.forEach(t=>{let d=document.createElement("div");d.className="head";d.textContent=tags[t];b.append(d)});board.forEach((v,i)=>{if(i%3===0){let d=document.createElement("div");d.className="head";d.textContent=positions[rowTags[i/3|0]];b.append(d)}let bt=document.createElement("button");bt.className="tile"+(v?" "+v.mark:"")+(win.includes(i)?" win":"");if(v)bt.innerHTML="<strong>"+v.mark+"</strong><span>"+v.name+"</span>";else bt.textContent="+";bt.onclick=()=>{if(!finished&&!v&&!(vsComputer&&turn==="O")){selected=i;render();$("player").focus()}};if(vsComputer&&turn==="O"&&!v)bt.disabled=true;b.append(bt)});$("turn").textContent=finished?"Oyun bitti":"Sıra: "+teamNames[turn]+" ("+turn+")";$("entry").hidden=selected===null;$("pass").hidden=finished;if(selected!==null)$("clue").textContent=positions[rowTags[selected/3|0]]+" + "+tags[colTags[selected%3]];$("player").value="";$("suggest").innerHTML=""}
 let computerMovePending=false;
