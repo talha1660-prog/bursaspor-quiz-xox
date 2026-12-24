@@ -324,7 +324,8 @@ if(correct){
  setTimeout(()=>{if(goalAnswered)nextGoalDuel();},850);
 }else{
  const higher=goalA.goals>goalB.goals?goalA:goalB;
- $("goalFeedback").textContent="Yanlış tahmin! Daha fazla gol atan: "+higher.name+" ("+higher.goals+" gol).";
+ $("goalFeedback").textContent="Yanlış cevap! Daha fazla gol atan: "+higher.name+" ("+higher.goals+" gol).";
+ alert("Yanlış cevap!\n\nDaha fazla gol atan: "+higher.name+" ("+higher.goals+" gol).\nFinal skorun: "+goalScore);
  endGoalGame();
 }
 $("goalScore").textContent="Skor: "+goalScore;
