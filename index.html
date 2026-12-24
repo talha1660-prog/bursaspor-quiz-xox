@@ -305,32 +305,31 @@ $("goalMetaB").textContent=[b.position,b.birth].filter(Boolean).join(" · ");
 $("goalCountA").textContent="";$("goalCountB").textContent="";
 $("goalPickA").disabled=false;$("goalPickB").disabled=false;
 $("goalFeedback").textContent="Sence hangisi daha çok gol attı?";
-$("goalNext").hidden=true;$("goalReplay").hidden=true;
+$("goalReplay").hidden=true;
 $("goalScore").textContent="Skor: "+goalScore;
 $("goalHighScore").textContent="En yüksek skor: "+goalHighScore;
 }
 function answerGoalDuel(which){
 if(goalAnswered||!goalA||!goalB)return;goalAnswered=true;
-const chosen=which==="A"?goalA:goalB,correct=goalA.goals===goalB.goals?chosen:(goalA.goals>goalB.goals?goalA:goalB);
-const aButton=$("goalPickA"),bButton=$("goalPickB");aButton.disabled=true;bButton.disabled=true;
+const chosen=which==="A"?goalA:goalB;
+const tied=goalA.goals===goalB.goals;
+const correct=tied||chosen===(goalA.goals>goalB.goals?goalA:goalB);
+$("goalPickA").disabled=true;$("goalPickB").disabled=true;
 $("goalCountA").textContent=goalA.goals+" gol";$("goalCountB").textContent=goalB.goals+" gol";
-if(correct&&chosen===correct){
+if(correct){
  goalScore++;
  if(goalScore>goalHighScore){goalHighScore=goalScore;try{localStorage.setItem("timsahArenaGoalHighScore",String(goalHighScore));}catch(e){}}
- $("goalFeedback").textContent="Doğru tahmin! +1 puan.";
- $("goalNext").hidden=false;
-}else if(!correct){
- $("goalFeedback").textContent="Gol sayıları eşit. Bu düello puan kazandırmadı; oyun sona erdi.";
- endGoalGame();
+ $("goalFeedback").textContent=tied?"Gol sayıları eşit! Doğru kabul edildi. +1 puan.":"Doğru tahmin! +1 puan.";
+ setTimeout(()=>{if(goalAnswered)nextGoalDuel();},850);
 }else{
- $("goalFeedback").textContent="Yanlış tahmin! Daha fazla gol atan: "+correct.name+" ("+correct.goals+" gol).";
+ const higher=goalA.goals>goalB.goals?goalA:goalB;
+ $("goalFeedback").textContent="Yanlış tahmin! Daha fazla gol atan: "+higher.name+" ("+higher.goals+" gol).";
  endGoalGame();
 }
 $("goalScore").textContent="Skor: "+goalScore;
 $("goalHighScore").textContent="En yüksek skor: "+goalHighScore;
 }
 function endGoalGame(){
- $("goalNext").hidden=true;
  $("goalReplay").hidden=false;
  $("goalFeedback").textContent+=" Final skorun: "+goalScore+".";
 }
