@@ -190,7 +190,14 @@ function computerTurn(){
    }
  }
  selected=pick.i;
- choose(pick.p);
+ // Kolay ve orta seviyede bilgisayar bazen hücreye uymayan futbolcu tahmin eder.
+ const wrongChance=difficulty==="easy"?0.45:difficulty==="medium"?0.20:0;
+ const wrongPlayers=players.filter(p=>!used.has(p[0])&&!valid(p,pick.i));
+ if(wrongPlayers.length&&Math.random()<wrongChance){
+   choose(wrongPlayers[Math.floor(Math.random()*wrongPlayers.length)]);
+ }else{
+   choose(pick.p);
+ }
 }
 function choose(p){if(vsComputer&&turn==="O"&&selected===null)return;if(selected===null){$("message").textContent="Önce tahtadan bir kutu seçmelisin. Hamle iptal edildi.";return}if(board.some(v=>v&&v.name===p[0])){$("message").textContent="Bu futbolcu zaten kullanıldı. Hamle iptal edildi; tekrar dene.";$("player").value="";$("suggest").innerHTML="";return}if(!valid(p,selected)){$("player").value="";$("suggest").innerHTML="";selected=null;switchTurn();$("message").textContent="Yanlış cevap! Sıra rakibe geçti." ;render();return}board[selected]={mark:turn,name:p[0]};let win=lines.find(line=>line.every(i=>board[i]&&board[i].mark===turn));if(win){finished=true;stopMoveTimer();selected=null;$("message").textContent=teamNames[turn]+" ("+turn+") kazandı! Teksas ayağa!";render(win)}else if(board.every(Boolean)){finished=true;stopMoveTimer();selected=null;$("message").textContent="Berabere!";render()}else if(!canCompleteBoard()){stopMoveTimer();$("message").textContent="Kalan kutuların tamamı doldurulamıyor. Yeni tahta hazırlanıyor…";newGame();$("message").textContent="Kalan kutular doldurulamayacağı için tahta otomatik yenilendi.";}else{$("message").textContent="Doğru cevap!";switchTurn();render()}}
 $("player").addEventListener("input",e=>{if(vsComputer&&turn==="O")return;let q=norm(e.target.value);$("suggest").innerHTML="";if(q.length<2)return;let matches=players.filter(p=>norm(p[0]).includes(q)).slice(0,10);matches.forEach(p=>{let bt=document.createElement("button");bt.textContent=p[0];bt.onclick=()=>choose(p);$("suggest").append(bt)});if(!matches.length)$("suggest").textContent="Eşleşme bulunamadı."});
