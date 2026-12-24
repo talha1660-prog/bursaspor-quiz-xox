@@ -76,6 +76,8 @@ const norm=s=>s.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f
 const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 let rowTags,colTags,board,turn,selected,finished;
 let teamNames={X:"X Takımı",O:"O Takımı"};
+let xoxStarted=false;
+function showXoxSetup(){if(!xoxStarted){$("teamSetup").hidden=false;$("gameArea").hidden=true;}}
 function valid(p,i){return p[1]===rowTags[Math.floor(i/3)]&&p[2].some(t=>t===colTags[i%3])}
 function newGame(){
  if(!players.length){$("poolInfo").textContent="658 futbolcu yükleniyor…";return}
@@ -101,7 +103,7 @@ function switchTurn(){turn=turn==="X"?"O":"X";selected=null}
 function choose(p){if(board.some(v=>v&&v.name===p[0])){$("message").textContent="Bu futbolcu zaten kullanıldı.";return}if(!valid(p,selected)){$("message").textContent="Bu futbolcu seçili kutuya uymuyor. Sıra rakipte!";switchTurn();render();return}board[selected]={mark:turn,name:p[0]};let win=lines.find(line=>line.every(i=>board[i]&&board[i].mark===turn));if(win){finished=true;selected=null;$("message").textContent=teamNames[turn]+" ("+turn+") kazandı! Teksas ayağa!";render(win)}else if(board.every(Boolean)){finished=true;selected=null;$("message").textContent="Berabere!";render()}else{$("message").textContent="Doğru cevap!";switchTurn();render()}}
 $("player").addEventListener("input",e=>{let q=norm(e.target.value);$("suggest").innerHTML="";if(q.length<2)return;let matches=players.filter(p=>norm(p[0]).includes(q)).slice(0,10);matches.forEach(p=>{let bt=document.createElement("button");bt.textContent=p[0];bt.onclick=()=>choose(p);$("suggest").append(bt)});if(!matches.length)$("suggest").textContent="Eşleşme bulunamadı."});
 $("pass").onclick=()=>{switchTurn();$("message").textContent="Pas geçildi.";render()};$("restart").onclick=newGame;
-$("startXox").onclick=()=>{const x=$("teamX").value.trim(),o=$("teamO").value.trim();if(!x||!o){$("setupMessage").textContent="Lütfen iki takımın da adını yazın.";return}if(!players.length){$("setupMessage").textContent="Futbolcu listesi yükleniyor, biraz bekleyin.";return}teamNames={X:x,O:o};$("setupMessage").textContent="";$("teamSetup").hidden=true;$("gameArea").hidden=false;newGame()};
+$("startXox").onclick=()=>{const x=$("teamX").value.trim(),o=$("teamO").value.trim();if(!x||!o){$("setupMessage").textContent="Lütfen iki takımın da adını yazın.";return}if(!players.length){$("setupMessage").textContent="Futbolcu listesi yükleniyor, biraz bekleyin.";return}teamNames={X:x,O:o};xoxStarted=true;$("setupMessage").textContent="";$("teamSetup").hidden=true;$("gameArea").hidden=false;newGame()};
 const questions=[
 ["Bursaspor Süper Lig şampiyonluğunu hangi sezonda kazandı?","2009-10","2007-08","2010-11","2012-13"],
 ["Şampiyon takımın teknik direktörü kimdi?","Ertuğrul Sağlam","Şenol Güneş","Samet Aybaba","Christoph Daum"],
@@ -134,7 +136,7 @@ function startQuiz(){quizOrder=shuffle(questions).slice(0,15);qi=0;score=0;showQ
 function showQuestion(){locked=false;$("qfeedback").textContent="";$("next").hidden=true;$("again").hidden=true;if(qi>=quizOrder.length){$("qcount").textContent="Quiz tamamlandı";$("qscore").textContent="";$("question").innerHTML='<div class="score">'+score+' / 15</div><h2>'+ (score>=12?"Muhteşem! Tam bir Timsah.":score>=8?"Güzel mücadele!":"Rövanş zamanı!")+'</h2>';$("answers").innerHTML="";$("again").hidden=false;return}let q=quizOrder[qi];$("qcount").textContent="Soru "+(qi+1)+" / 15";$("qscore").textContent="Doğru: "+score;$("question").textContent=q[0];$("answers").innerHTML="";shuffle(q.slice(1)).forEach((a,i)=>{let bt=document.createElement("button");bt.textContent=a;bt.onclick=()=>answer(bt,a,q[1]);$("answers").append(bt)})}
 function answer(btn,a,right){if(locked)return;locked=true;[...$("answers").children].forEach(b=>{b.disabled=true;if(b.textContent===right)b.classList.add("correct")});if(a===right){score++;$("qfeedback").textContent="Doğru cevap!";}else{btn.classList.add("wrong");$("qfeedback").textContent="Doğru cevap: "+right} $("qscore").textContent="Doğru: "+score;$("next").hidden=false}
 $("next").onclick=()=>{qi++;showQuestion()};$("again").onclick=startQuiz;
-function tab(which){let q=which==="quiz";$("xox").hidden=q;$("quiz").hidden=!q;$("tabx").classList.toggle("active",!q);$("tabq").classList.toggle("active",q);if(q&&!quizOrder.length)startQuiz()}
+function tab(which){let q=which==="quiz";$("xox").hidden=q;$("quiz").hidden=!q;if(!q)showXoxSetup();$("tabx").classList.toggle("active",!q);$("tabq").classList.toggle("active",q);if(q&&!quizOrder.length)startQuiz()}
 $("tabx").onclick=()=>tab("xox");$("tabq").onclick=()=>tab("quiz");
-startQuiz();loadPlayers();
+showXoxSetup();startQuiz();loadPlayers();
 </script></body></html>
