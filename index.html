@@ -108,6 +108,7 @@ function newGame(){
  if(!players.length){$("poolInfo").textContent="658 futbolcu yükleniyor…";return false}
  stopMoveTimer();
  board=Array(9).fill(null);turn="X";selected=null;finished=false;
+ $("board").hidden=true;
  const rowChoices=shuffle(Object.keys(positions));
  const colChoices=shuffle(Object.keys(tags));
  let found=false;
@@ -118,11 +119,13 @@ function newGame(){
    if(rr.length!==3||cc.length!==3)continue;
    if(!rr.every(r=>cc.every(col=>players.some(p=>p[1]===r&&p[2].includes(col)))))continue;
    rowTags=rr;colTags=cc;
-   if(canCompleteBoard()){found=true;break;}
+   // Dokuz hücreyi dokuz farklı futbolcuyla dolduramayan kombinasyon tamamen elenir.
+   if(!canCompleteBoard())continue;
+   found=true;break;
  }
  if(!found){
    $("message").textContent="Oynanabilir tahta hazırlanıyor…";
-   $("board").innerHTML="";
+   $("board").innerHTML="";$("board").hidden=true;
    if(!window.__xoxBoardRetry)window.__xoxBoardRetry=0;
    window.__xoxBoardRetry++;
    setTimeout(()=>newGame(),Math.min(1000,window.__xoxBoardRetry*100));
