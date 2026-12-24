@@ -13,7 +13,7 @@ main{width:min(100% - 28px,620px);margin:auto;padding:22px 0 44px}
 .brand{display:flex;align-items:center;gap:12px}.crest{width:54px;height:54px;border:2px solid white;border-radius:50%;display:grid;place-items:center;font-size:26px;background:#08753d;box-shadow:0 0 0 4px #ffffff18}
 h1{font-size:clamp(32px,9vw,48px);line-height:1;margin:0;font-weight:950;letter-spacing:-1.5px}h1 span{color:var(--green)}
 .sub{color:var(--muted);font-size:13px;margin:8px 0 20px}
-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}.score-row{display:flex;justify-content:space-between;gap:12px;margin:12px 0;padding:12px;background:#0a3825;border-radius:12px}.goal-match{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:10px}.goal-player{min-width:0;text-align:center;padding:14px 10px;border:1px solid var(--line);border-radius:14px;background:#0a3825}.goal-player h3{font-size:clamp(15px,3vw,21px);overflow-wrap:anywhere}.goal-player button{width:100%;font-size:13px;padding:12px 6px}.goal-vs{align-self:center;font-weight:900;color:var(--green)}.goal-count{font-size:24px;font-weight:900;color:var(--green);margin-top:12px;min-height:30px}#goalNext{margin-top:12px;width:100%}@media(max-width:420px){.goal-match{gap:6px}.goal-player{padding:10px 6px}.goal-player button{font-size:11px}}
 button,input{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--white);border-radius:12px;padding:12px 14px;font-weight:750;cursor:pointer;transition:.15s}
 button:active{transform:scale(.98)}button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 nav button{background:#0a3d28}nav button.active,.primary{background:var(--green);border-color:var(--green);color:#042314}
@@ -59,7 +59,19 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px 8px}
 <div id="question"></div><div id="answers" class="answers"></div><div id="qfeedback" class="muted" aria-live="polite"></div>
 <div class="actions"><button id="next" class="primary" hidden>Sonraki soru</button><button id="again" class="primary" hidden>Yeniden çöz</button></div>
 </section>
-<section id="goals" class="panel" hidden><h2>Gol Tahmini</h2><p class="muted">Bu bölümdeki sayılar Bursaspor A Takımı formasıyla atılan gollerdir. Listede bulunmayan futbolcular golsüz sayılmaz.</p><div id="goalData" aria-live="polite">Gol verileri yükleniyor…</div><p id="goalStatus" class="muted"></p></section>
+<section id="goals" class="panel" hidden>
+<h2>Gol Düellosu</h2>
+<p class="muted">Bursaspor A Takımı'nda daha fazla gol atan futbolcuyu seç. Doğru tahmin puan kazandırır. Yalnızca gol sayısı kayıtlı oyuncular eşleştirilir.</p>
+<div class="score-row"><strong id="goalScore">Puan: 0</strong><strong id="goalRound">Tur: 1</strong></div>
+<div id="goalMatch" class="goal-match" aria-live="polite">
+<div class="goal-player"><h3 id="goalNameA">Yükleniyor…</h3><p id="goalMetaA" class="muted"></p><button id="goalPickA" class="primary">Daha çok gol attı</button><div id="goalCountA" class="goal-count"></div></div>
+<div class="goal-vs">VS</div>
+<div class="goal-player"><h3 id="goalNameB">—</h3><p id="goalMetaB" class="muted"></p><button id="goalPickB" class="primary">Daha çok gol attı</button><div id="goalCountB" class="goal-count"></div></div>
+</div>
+<p id="goalFeedback" class="muted" aria-live="polite"></p>
+<button id="goalNext" class="primary" hidden>Sonraki düello</button>
+<p id="goalStatus" class="muted"></p>
+</section>
 <footer>BURSA'NIN TAKIMI · YEŞİL BEYAZ</footer>
 </main>
 <script>
@@ -197,6 +209,39 @@ function answer(btn,a,right){if(locked)return;locked=true;[...$("answers").child
 $("next").onclick=()=>{qi++;showQuestion()};$("again").onclick=startQuiz;
 function tab(which){const q=which==="quiz",g=which==="goals";$("xox").hidden=q||g;$("quiz").hidden=!q;$("goals").hidden=!g;if(!q&&!g)showXoxSetup();$("tabx").classList.toggle("active",!q&&!g);$("tabq").classList.toggle("active",q);$("tabg").classList.toggle("active",g);if(q&&!quizOrder.length)startQuiz();if(g)loadGoalData()}
 $("tabx").onclick=()=>tab("xox");$("tabq").onclick=()=>tab("quiz");$("tabg").onclick=()=>tab("goals");
-let goalDataLoaded=false;function loadGoalData(){if(goalDataLoaded)return;$("goalData").textContent="Gol verileri yükleniyor…";fetch("./bursaspor-goals.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("Gol verisi yüklenemedi");return r.json()}).then(data=>{goalDataLoaded=true;const list=data.players||[];$("goalData").innerHTML="";if(!list.length){$("goalData").textContent="Henüz doğrulanmış gol verisi yok.";return}list.forEach(p=>{const card=document.createElement("div");card.style.cssText="background:#0a3825;border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0";const name=document.createElement("h3");name.textContent=p.name;name.style.margin="0 0 4px";const count=document.createElement("div");count.textContent=p.goals+" gol";count.style.cssText="font-size:28px;font-weight:900;color:var(--green)";const detail=document.createElement("div");detail.className="muted";detail.textContent=[p.position,p.country,p.birth].filter(Boolean).join(" · ");card.append(name,count,detail);$("goalData").append(card)});$("goalStatus").textContent=list.length<2?"Gol karşılaştırma oyunu, en az iki oyuncunun doğrulanmış verisi eklendiğinde açılacak. Şimdilik yalnızca "+list.length+" oyuncunun verisi kayıtlı.":"Oyuncular hazır."}).catch(()=>$("goalData").textContent="Gol verileri yüklenemedi. Sayfayı yenile.")}
+let goalDataLoaded=false,goalPlayers=[],goalA=null,goalB=null,goalScore=0,goalRound=1,goalAnswered=false,goalLastPair="";
+function loadGoalData(){if(goalDataLoaded){if(!goalA)nextGoalDuel();return}
+$("goalStatus").textContent="Gol verileri yükleniyor…";
+fetch("./bursaspor-goals.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("Gol verisi yüklenemedi");return r.json()}).then(data=>{
+goalDataLoaded=true;goalPlayers=(data.players||[]).filter(p=>Number.isFinite(Number(p.goals))&&Number(p.goals)>=0);
+if(goalPlayers.length<2){$("goalStatus").textContent="Düello için en az iki oyuncunun gol verisi gerekli.";return}
+$("goalStatus").textContent=goalPlayers.length+" futbolcunun gol verisi oyuna dahil.";
+nextGoalDuel();
+}).catch(()=>$("goalStatus").textContent="Gol verileri yüklenemedi. Sayfayı yenile.") }
+function nextGoalDuel(){
+if(goalPlayers.length<2)return;
+let a,b,pair,tries=0;
+do{const picks=shuffle(goalPlayers).slice(0,2);a=picks[0];b=picks[1];pair=[a.name,b.name].sort().join("|");tries++}while(pair===goalLastPair&&tries<20);
+goalLastPair=pair;goalA=a;goalB=b;goalAnswered=false;
+$("goalNameA").textContent=a.name;$("goalNameB").textContent=b.name;
+$("goalMetaA").textContent=[a.position,a.birth].filter(Boolean).join(" · ");
+$("goalMetaB").textContent=[b.position,b.birth].filter(Boolean).join(" · ");
+$("goalCountA").textContent="";$("goalCountB").textContent="";
+$("goalPickA").disabled=false;$("goalPickB").disabled=false;
+$("goalFeedback").textContent="Sence hangisi daha çok gol attı?";
+$("goalNext").hidden=true;$("goalScore").textContent="Puan: "+goalScore;$("goalRound").textContent="Tur: "+goalRound;
+}
+function answerGoalDuel(which){
+if(goalAnswered||!goalA||!goalB)return;goalAnswered=true;
+const chosen=which==="A"?goalA:goalB,correct=goalA.goals===goalB.goals?null:(goalA.goals>goalB.goals?goalA:goalB);
+const aButton=$("goalPickA"),bButton=$("goalPickB");aButton.disabled=true;bButton.disabled=true;
+$("goalCountA").textContent=goalA.goals+" gol";$("goalCountB").textContent=goalB.goals+" gol";
+if(correct&&chosen===correct){goalScore++;$("goalFeedback").textContent="Doğru tahmin! +1 puan."}
+else if(!correct){$("goalFeedback").textContent="İki futbolcunun gol sayısı eşit. Puan değişmedi."}
+else{$("goalFeedback").textContent="Yanlış tahmin. Daha fazla gol atan: "+correct.name+" ("+correct.goals+" gol)."}
+$("goalScore").textContent="Puan: "+goalScore;
+$("goalNext").hidden=false;goalRound++;$("goalRound").textContent="Tur: "+(goalRound-1);
+}
+$("goalPickA").onclick=()=>answerGoalDuel("A");$("goalPickB").onclick=()=>answerGoalDuel("B");$("goalNext").onclick=nextGoalDuel;
 showXoxSetup();startQuiz();loadPlayers();
 </script></body></html>
