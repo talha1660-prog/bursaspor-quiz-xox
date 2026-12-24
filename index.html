@@ -52,7 +52,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px 8px}
 </section>
 <section id="quiz" class="panel" hidden>
 <div class="quiztop"><span id="qcount">Soru 1 / 15</span><span id="qscore">Doğru: 0</span></div>
-<p class="muted">1000 soruluk havuzdan her oyunda rastgele 15 soru seçilir.</p>
+<p class="muted">1000 soruluk havuzdan her oyunda rastgele 15 soru seçilir. Önceki testlerde çıkan sorular tekrar gelmez.</p>
 <div id="question"></div><div id="answers" class="answers"></div><div id="qfeedback" class="muted" aria-live="polite"></div>
 <div class="actions"><button id="next" class="primary" hidden>Sonraki soru</button><button id="again" class="primary" hidden>Yeniden çöz</button></div>
 </section>
@@ -166,8 +166,24 @@ function buildQuizBank(playerData){
 }
 
 let quizOrder=[],qi=0,score=0,locked=false;
-function startQuiz(){quizOrder=shuffle(questions).slice(0,15);qi=0;score=0;showQuestion()}
-function showQuestion(){locked=false;$("qfeedback").textContent="";$("next").hidden=true;$("again").hidden=true;if(qi>=quizOrder.length){$("qcount").textContent="Quiz tamamlandı";$("qscore").textContent="";$("question").innerHTML='<div class="score">'+score+' / 15</div><h2>'+ (score>=12?"Muhteşem! Tam bir Timsah.":score>=8?"Güzel mücadele!":"Rövanş zamanı!")+'</h2>';$("answers").innerHTML="";$("again").hidden=false;return}let q=quizOrder[qi];$("qcount").textContent="Soru "+(qi+1)+" / 15";$("qscore").textContent="Doğru: "+score;$("question").textContent=q[0];$("answers").innerHTML="";shuffle(q.slice(1)).forEach((a,i)=>{let bt=document.createElement("button");bt.textContent=a;bt.onclick=()=>answer(bt,a,q[1]);$("answers").append(bt)})}
+const QUIZ_USED_KEY="timsahArenaUsedQuizQuestions_v1";
+let usedQuestionIds=new Set();
+try{usedQuestionIds=new Set(JSON.parse(localStorage.getItem(QUIZ_USED_KEY)||"[]"));}catch(e){usedQuestionIds=new Set();}
+function saveUsedQuestions(){try{localStorage.setItem(QUIZ_USED_KEY,JSON.stringify([...usedQuestionIds]));}catch(e){}}
+function startQuiz(){
+ let available=questions.filter(q=>!usedQuestionIds.has(q[0]));
+ if(!available.length){
+   usedQuestionIds.clear();
+   saveUsedQuestions();
+   available=questions.slice();
+   $("qfeedback").textContent="1000 sorunun tamamı bitti! Yeni tur başladı.";
+ }
+ quizOrder=shuffle(available).slice(0,15);
+ quizOrder.forEach(q=>usedQuestionIds.add(q[0]));
+ saveUsedQuestions();
+ qi=0;score=0;showQuestion();
+}
+function showQuestion(){locked=false;$("qfeedback").textContent="";$("next").hidden=true;$("again").hidden=true;if(qi>=quizOrder.length){$("qcount").textContent="Quiz tamamlandı";$("qscore").textContent="";$("question").innerHTML='<div class="score">'+score+' / '+quizOrder.length+'</div><h2>'+ (score>=Math.ceil(quizOrder.length*.8)?"Muhteşem! Tam bir Timsah.":score>=Math.ceil(quizOrder.length*.5)?"Güzel mücadele!":"Rövanş zamanı!")+'</h2>';$("answers").innerHTML="";$("again").hidden=false;return}let q=quizOrder[qi];$("qcount").textContent="Soru "+(qi+1)+" / 15";$("qscore").textContent="Doğru: "+score;$("question").textContent=q[0];$("answers").innerHTML="";shuffle(q.slice(1)).forEach((a,i)=>{let bt=document.createElement("button");bt.textContent=a;bt.onclick=()=>answer(bt,a,q[1]);$("answers").append(bt)})}
 function answer(btn,a,right){if(locked)return;locked=true;[...$("answers").children].forEach(b=>{b.disabled=true;if(b.textContent===right)b.classList.add("correct")});if(a===right){score++;$("qfeedback").textContent="Doğru cevap!";}else{btn.classList.add("wrong");$("qfeedback").textContent="Doğru cevap: "+right} $("qscore").textContent="Doğru: "+score;$("next").hidden=false}
 $("next").onclick=()=>{qi++;showQuestion()};$("again").onclick=startQuiz;
 function tab(which){let q=which==="quiz";$("xox").hidden=q;$("quiz").hidden=!q;if(!q)showXoxSetup();$("tabx").classList.toggle("active",!q);$("tabq").classList.toggle("active",q);if(q&&!quizOrder.length)startQuiz()}
