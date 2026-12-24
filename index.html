@@ -61,7 +61,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px 8px}
 </section>
 <section id="goals" class="panel" hidden>
 <h2>Gol Düellosu</h2>
-<p class="muted">Bursaspor A Takımı'nda daha fazla gol atan futbolcuyu seç. Doğru tahmin puan kazandırır. Yalnızca gol sayısı kayıtlı oyuncular eşleştirilir.</p>
+<p class="muted">Bursaspor A Takımı'nda daha fazla gol atan futbolcuyu seç. Gol sayıları eşitse iki seçim de doğrudur. Yanlış tahminde oyun biter.</p>
 <div class="score-row"><strong id="goalScore">Skor: 0</strong><strong id="goalHighScore">En yüksek skor: 0</strong></div>
 <div id="goalMatch" class="goal-match" aria-live="polite">
 <div class="goal-player"><h3 id="goalNameA">Yükleniyor…</h3><p id="goalMetaA" class="muted"></p><button id="goalPickA" class="primary">Daha çok gol attı</button><div id="goalCountA" class="goal-count"></div></div>
@@ -69,7 +69,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px 8px}
 <div class="goal-player"><h3 id="goalNameB">—</h3><p id="goalMetaB" class="muted"></p><button id="goalPickB" class="primary">Daha çok gol attı</button><div id="goalCountB" class="goal-count"></div></div>
 </div>
 <p id="goalFeedback" class="muted" aria-live="polite"></p>
-<button id="goalNext" class="primary" hidden>Sonraki düello</button><button id="goalReplay" class="primary" hidden>Tekrar oyna</button>
+<button id="goalReplay" class="primary" hidden>Tekrar oyna</button>
 <p id="goalStatus" class="muted"></p>
 </section>
 <footer>BURSA'NIN TAKIMI · YEŞİL BEYAZ</footer>
@@ -311,7 +311,7 @@ $("goalHighScore").textContent="En yüksek skor: "+goalHighScore;
 }
 function answerGoalDuel(which){
 if(goalAnswered||!goalA||!goalB)return;goalAnswered=true;
-const chosen=which==="A"?goalA:goalB,correct=goalA.goals===goalB.goals?null:(goalA.goals>goalB.goals?goalA:goalB);
+const chosen=which==="A"?goalA:goalB,correct=goalA.goals===goalB.goals?chosen:(goalA.goals>goalB.goals?goalA:goalB);
 const aButton=$("goalPickA"),bButton=$("goalPickB");aButton.disabled=true;bButton.disabled=true;
 $("goalCountA").textContent=goalA.goals+" gol";$("goalCountB").textContent=goalB.goals+" gol";
 if(correct&&chosen===correct){
@@ -334,7 +334,7 @@ function endGoalGame(){
  $("goalReplay").hidden=false;
  $("goalFeedback").textContent+=" Final skorun: "+goalScore+".";
 }
-$("goalPickA").onclick=()=>answerGoalDuel("A");$("goalPickB").onclick=()=>answerGoalDuel("B");$("goalNext").onclick=nextGoalDuel;
+$("goalPickA").onclick=()=>answerGoalDuel("A");$("goalPickB").onclick=()=>answerGoalDuel("B");
 $("goalReplay").onclick=()=>{goalScore=0;nextGoalDuel();$("goalScore").textContent="Skor: 0";};
 showXoxSetup();startQuiz();loadPlayers();
 </script></body></html>
