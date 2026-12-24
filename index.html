@@ -87,7 +87,7 @@ function loadPlayers(){return fetch("./players-all.json",{cache:"no-store"}).the
   [...new Set(players.map(p=>p[1]))].forEach(p=>positions[p]=p);
   [...new Set(players.flatMap(p=>p[2]))].forEach(t=>tags[t]=t);
   $("poolInfo").textContent=players.length+" futbolcu XOX havuzuna yüklendi.";
-  newGame();
+  $("poolInfo").textContent=players.length+" futbolcu XOX havuzuna yüklendi. Maçı başlatabilirsin.";
 }).catch(()=>{$("poolInfo").textContent="Futbolcu listesi yüklenemedi. Sayfayı yenile.";});}
 
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -103,53 +103,36 @@ function stopMoveTimer(){if(moveTimer){clearInterval(moveTimer);moveTimer=null;}
 function startMoveTimer(){stopMoveTimer();const limit=Number($("moveTime").value);const track=$("timerTrack"),fill=$("timerFill");if(!limit){remainingMoveSeconds=0;$("timerDisplay").textContent="Hamle süresi: Süresiz";track.hidden=true;fill.style.width="100%";fill.classList.remove("low");return;}track.hidden=false;remainingMoveSeconds=limit;moveDeadline=Date.now()+limit*1000;const tick=()=>{const left=Math.max(0,moveDeadline-Date.now());remainingMoveSeconds=Math.ceil(left/1000);const pct=Math.max(0,left/(limit*1000)*100);fill.style.width=pct+"%";fill.classList.toggle("low",pct<=25);$("timerDisplay").textContent="Kalan hamle süresi: "+remainingMoveSeconds+" saniye";if(left<=0){stopMoveTimer();if(finished)return;selected=null;switchTurn();$("message").textContent="Süre doldu! Hamle hakkı rakibe geçti.";render();}};tick();moveTimer=setInterval(tick,100); }
 function showXoxSetup(){if(!xoxStarted){$("teamSetup").hidden=false;$("gameArea").hidden=true;}}
 function valid(p,i){return p[1]===rowTags[Math.floor(i/3)]&&p[2].some(t=>t===colTags[i%3])}
-function canCompleteBoard(){const used=new Set(board.filter(Boolean).map(v=>v.name));const empty=board.map((v,i)=>v?null:i).filter(i=>i!==null);const candidates=empty.map(i=>players.filter(p=>!used.has(p[0])&&valid(p,i)).map(p=>p[0]));if(candidates.some(a=>!a.length))return false;const order=candidates.map((a,i)=>({i,a})).sort((a,b)=>a.a.length-b.a.length);const assigned=new Set();function match(k,seen){for(const name of order[k].a){if(seen.has(name))continue;seen.add(name);if(!assigned.has(name)||match(assigned.get(name),seen)){assigned.set(name,k);return true;}}return false;}for(let k=0;k<order.length;k++)if(!match(k,new Set()))return false;return true;}
+function canCompleteBoard(){const used=new Set(board.filter(Boolean).map(v=>v.name));const empty=board.map((v,i)=>v?null:i).filter(i=>i!==null);const candidates=empty.map(i=>players.filter(p=>!used.has(p[0])&&valid(p,i)).map(p=>p[0]));if(candidates.some(a=>!a.length))return false;const order=candidates.map((a,i)=>({i,a})).sort((a,b)=>a.a.length-b.a.length);const assigned=new Map();function match(k,seen){for(const name of order[k].a){if(seen.has(name))continue;seen.add(name);if(!assigned.has(name)||match(assigned.get(name),seen)){assigned.set(name,k);return true;}}return false;}for(let k=0;k<order.length;k++)if(!match(k,new Set()))return false;return true;}
 function newGame(){
- if(!players.length){$("poolInfo").textContent="658 futbolcu yükleniyor…";return}
+ if(!players.length){$("poolInfo").textContent="658 futbolcu yükleniyor…";return false}
  stopMoveTimer();
+ board=Array(9).fill(null);turn="X";selected=null;finished=false;
  const rowChoices=shuffle(Object.keys(positions));
  const colChoices=shuffle(Object.keys(tags));
- const decades=["1980 öncesi doğan","1980'lerde doğan","1990'larda doğan","2000 ve sonrası doğan"];
- let found=false, playable=false;
- board=Array(9).fill(null);turn="X";selected=null;finished=false;
- // Tahtayı özyinelemeli çağrılarla değil, sınırlı denemelerle üret.
- for(let attempt=0;attempt<5000;attempt++){
+ let found=false;
+ // Yalnızca dokuz hücrenin tamamı farklı futbolcularla doldurulabiliyorsa tahta kabul edilir.
+ for(let attempt=0;attempt<20000;attempt++){
    const rr=shuffle(rowChoices).slice(0,3);
    const cc=shuffle(colChoices).slice(0,3);
    if(rr.length!==3||cc.length!==3)continue;
    if(!rr.every(r=>cc.every(col=>players.some(p=>p[1]===r&&p[2].includes(col)))))continue;
-   rowTags=rr;colTags=cc;found=true;
-   if(canCompleteBoard()){playable=true;break;}
- }
- // Tam eşleşme bulunamasa bile her hücresi cevaplanabilir bir tahta göster.
- if(!found||!playable){
-   found=false;
-   const rowSets=[];
-   for(let i=0;i+2<rowChoices.length;i++)rowSets.push(rowChoices.slice(i,i+3));
-   for(const rr of rowSets){
-     const validCols=colChoices.filter(col=>rr.every(r=>players.some(p=>p[1]===r&&p[2].includes(col))));
-     if(validCols.length>=3){
-       rowTags=rr;colTags=shuffle(validCols).slice(0,3);found=true;break;
-     }
-   }
+   rowTags=rr;colTags=cc;
+   if(canCompleteBoard()){found=true;break;}
  }
  if(!found){
-   // Kullanıcıya kategori üretim hatası gösterme; yeni kombinasyonla otomatik dene.
-   $("message").textContent="Yeni tahta hazırlanıyor…";
+   $("message").textContent="Oynanabilir tahta hazırlanıyor…";
    $("board").innerHTML="";
-   if(!window.__xoxBoardRetry){window.__xoxBoardRetry=0;}
+   if(!window.__xoxBoardRetry)window.__xoxBoardRetry=0;
    window.__xoxBoardRetry++;
-   if(window.__xoxBoardRetry<=8){setTimeout(()=>newGame(),80);return;}
-   window.__xoxBoardRetry=0;
-   // Son güvenlik ağı: aynı veri havuzundan yeni bir rastgele kombinasyonla tekrar başlat.
-   setTimeout(()=>newGame(),500);
-   return;
+   setTimeout(()=>newGame(),Math.min(1000,window.__xoxBoardRetry*100));
+   return false;
  }
  window.__xoxBoardRetry=0;
- board=Array(9).fill(null);turn="X";selected=null;finished=false;
- $("message").textContent=playable?"İlk hamle sende! Tahtadan bir kutu seç.":"Yeni tahta hazır. İlk hamle sende!";
+ $("message").textContent="İlk hamle sende! Tahtadan bir kutu seç.";
  render();
  if(xoxStarted&&!(vsComputer&&turn==="O"))startMoveTimer();
+ return true;
 }
 function render(win=[]){let b=$("board");b.hidden=false;b.style.display="grid";b.innerHTML="<div></div>";colTags.forEach(t=>{let d=document.createElement("div");d.className="head";d.textContent=tags[t];b.append(d)});board.forEach((v,i)=>{if(i%3===0){let d=document.createElement("div");d.className="head";d.textContent=positions[rowTags[i/3|0]];b.append(d)}let bt=document.createElement("button");bt.className="tile"+(v?" "+v.mark:"")+(win.includes(i)?" win":"");if(v)bt.innerHTML="<strong>"+v.mark+"</strong><span>"+v.name+"</span>";else bt.textContent="+";bt.onclick=()=>{if(!finished&&!v&&!(vsComputer&&turn==="O")){selected=i;render();$("player").focus()}};if(vsComputer&&turn==="O"&&!v)bt.disabled=true;b.append(bt)});$("turn").textContent=finished?"Oyun bitti":"Sıra: "+teamNames[turn]+" ("+turn+")";$("entry").hidden=selected===null;$("pass").hidden=finished;if(selected!==null)$("clue").textContent=positions[rowTags[selected/3|0]]+" + "+tags[colTags[selected%3]];$("player").value="";$("suggest").innerHTML=""}
 let computerMovePending=false;
@@ -196,7 +179,7 @@ $("player").addEventListener("input",e=>{if(vsComputer&&turn==="O")return;let q=
 $("pass").onclick=()=>{if(vsComputer&&turn==="O")return;switchTurn();$("message").textContent="Pas geçildi.";render()};$("restart").onclick=newGame;
 $("opponentMode").onchange=()=>{const friend=$("opponentMode").value==="friend";$("teamNamesField").hidden=!friend;$("setupTitle").textContent=friend?"Takım isimlerini belirleyin":"Bilgisayara karşı oyna";$("setupDescription").textContent=friend?"İki takımın adını girin.":"Takım adı gerekmiyor; sen X, bilgisayar O olarak oynayacak.";};
 $("opponentMode").dispatchEvent(new Event("change"));
-$("startXox").onclick=()=>{const computer=$("opponentMode").value==="computer",x=computer?"Sen":$("teamX").value.trim(),o=computer?"Bilgisayar":$("teamO").value.trim();if(!computer&&(!x||!o)){$("setupMessage").textContent="Lütfen iki takımın da ismini yazın.";return}if(!players.length){$("setupMessage").textContent="Futbolcu listesi yükleniyor, biraz bekleyin.";return}vsComputer=computer;teamNames={X:x,O:o};xoxStarted=true;$("setupMessage").textContent="";$("teamSetup").hidden=true;$("gameArea").hidden=false;$("board").hidden=false;$("board").style.cssText="display:grid!important;visibility:visible!important;opacity:1!important";$("board").innerHTML="Tahta hazırlanıyor…";newGame();if(Array.isArray(board)&&Array.isArray(rowTags)&&Array.isArray(colTags)&&rowTags.length===3&&colTags.length===3){$("gameArea").hidden=false;$("board").hidden=false;render();$("board").style.display="grid";$("message").textContent="İlk hamle sende! Tahtadan bir kutu seç.";}else{$("message").textContent="Tahta hazırlanıyor…";}};
+$("startXox").onclick=()=>{const computer=$("opponentMode").value==="computer",x=computer?"Sen":$("teamX").value.trim(),o=computer?"Bilgisayar":$("teamO").value.trim();if(!computer&&(!x||!o)){$("setupMessage").textContent="Lütfen iki takımın da ismini yazın.";return}if(!players.length){$("setupMessage").textContent="Futbolcu listesi yükleniyor, biraz bekleyin.";return}vsComputer=computer;teamNames={X:x,O:o};xoxStarted=true;$("setupMessage").textContent="";$("teamSetup").hidden=true;$("gameArea").hidden=false;$("board").hidden=false;$("board").style.display="grid";$("message").textContent="Tahta hazırlanıyor…";newGame();};
 let questions=[
 ["Bursaspor Süper Lig şampiyonluğunu hangi sezonda kazandı?","2009-10","2007-08","2010-11","2012-13"],
 ["Şampiyon takımın teknik direktörü kimdi?","Ertuğrul Sağlam","Şenol Güneş","Samet Aybaba","Christoph Daum"],
