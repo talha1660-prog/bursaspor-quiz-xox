@@ -191,7 +191,7 @@ function computerTurn(){
  }
  selected=pick.i;
  // Kolay ve orta seviyede bilgisayar bazen hücreye uymayan futbolcu tahmin eder.
- const wrongChance=difficulty==="easy"?0.45:difficulty==="medium"?0.20:0;
+ const wrongChance=difficulty==="easy"?0.20:difficulty==="medium"?0.05:0;
  const wrongPlayers=players.filter(p=>!used.has(p[0])&&!valid(p,pick.i));
  if(wrongPlayers.length&&Math.random()<wrongChance){
    choose(wrongPlayers[Math.floor(Math.random()*wrongPlayers.length)]);
