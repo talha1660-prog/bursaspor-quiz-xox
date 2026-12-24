@@ -25,7 +25,7 @@ h2{font-size:23px;line-height:1.15;margin:0 0 8px}.muted{color:var(--muted);font
 .tile{aspect-ratio:1;padding:5px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere;font-size:11px;background:#0a3825}
 .tile strong{font-size:28px;line-height:1}.tile.X{background:#16864b}.tile.O{background:#f5fff8;color:#062d1d}.tile.win{outline:3px solid var(--gold)}
 input{width:100%;background:#041f14;border:1px solid var(--line);color:white;padding:13px;border-radius:11px;margin:8px 0}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.actions button{flex:1}
+.team-setup{margin:16px 0}.team-setup h3{margin:0 0 6px}.team-setup label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin-top:8px}.team-setup button{width:100%;margin-top:8px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.actions button{flex:1}
 #suggest{display:flex;flex-wrap:wrap;gap:6px}#suggest button{font-size:13px;padding:8px 10px}
 #message{min-height:24px;font-weight:750;margin:8px 0;color:var(--gold)}
 .quiztop{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:700;margin-bottom:10px}
@@ -44,11 +44,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px 8px}
 <nav><button id="tabx" class="active">⚽ Futbolcu XOX</button><button id="tabq">🧠 Bursaspor Quiz</button></nav>
 <section id="xox" class="panel">
 <h2>Futbolcu XOX</h2><p class="muted">Kutudaki iki özelliğe de uyan bir Bursasporlu futbolcu yaz. Doğru cevap kutuyu alır; yanlış cevapta sıra rakibe geçer. Aynı oyuncu tekrar kullanılamaz.</p>
-<div id="turn">Sıra: X</div><div id="board" class="board"></div>
+<div id="teamSetup" class="team-setup"><h3>Takım isimlerini belirleyin</h3><p class="muted">Oyuna başlamadan önce iki takımın adını girin.</p><label for="teamX">1. takım (X)</label><input id="teamX" maxlength="24" placeholder="Örn. Timsahlar" autocomplete="off"><label for="teamO">2. takım (O)</label><input id="teamO" maxlength="24" placeholder="Örn. Texas" autocomplete="off"><button id="startXox" class="primary">Maçı başlat</button></div><div id="gameArea" hidden><div id="turn">Sıra: X</div><div id="board" class="board"></div>
 <div id="entry" hidden><b id="clue"></b><input id="player" autocomplete="off" placeholder="Futbolcu adı yaz..."><div id="suggest"></div></div>
 <div id="message" aria-live="polite"></div>
 <div class="actions"><button id="pass">Pas geç</button><button id="restart" class="primary">Yeni oyun</button></div>
-<p id="poolInfo" class="muted">658 futbolcu yükleniyor…</p>
+</div><p id="poolInfo" class="muted">658 futbolcu yükleniyor…</p>
 </section>
 <section id="quiz" class="panel" hidden>
 <div class="quiztop"><span id="qcount">Soru 1 / 15</span><span id="qscore">Doğru: 0</span></div>
@@ -74,7 +74,7 @@ function loadPlayers(){return fetch("./players-all.json",{cache:"no-store"}).the
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const norm=s=>s.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/[^a-z0-9 ]/g,"").trim();
 const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-let rowTags,colTags,board,turn,selected,finished;
+let rowTags,colTags,board,turn,selected,finished;\nlet teamNames={X:"X Takımı",O:"O Takımı"};
 function valid(p,i){return p[1]===rowTags[Math.floor(i/3)]&&p[2].some(t=>t===colTags[i%3])}
 function newGame(){
  if(!players.length){$("poolInfo").textContent="658 futbolcu yükleniyor…";return}
@@ -95,11 +95,11 @@ function newGame(){
  if(!found){$("message").textContent="Uygun XOX kategorileri oluşturulamadı.";return}
  board=Array(9).fill(null);turn="X";selected=null;finished=false;$("message").textContent="";render();
 }
-function render(win=[]){let b=$("board");b.innerHTML="<div></div>";colTags.forEach(t=>{let d=document.createElement("div");d.className="head";d.textContent=tags[t];b.append(d)});board.forEach((v,i)=>{if(i%3===0){let d=document.createElement("div");d.className="head";d.textContent=positions[rowTags[i/3|0]];b.append(d)}let bt=document.createElement("button");bt.className="tile"+(v?" "+v.mark:"")+(win.includes(i)?" win":"");if(v)bt.innerHTML="<strong>"+v.mark+"</strong><span>"+v.name+"</span>";else bt.textContent="+";bt.onclick=()=>{if(!finished&&!v){selected=i;render();$("player").focus()}};b.append(bt)});$("turn").textContent=finished?"Oyun bitti":"Sıra: "+turn;$("entry").hidden=selected===null;$("pass").hidden=finished;if(selected!==null)$("clue").textContent=positions[rowTags[selected/3|0]]+" + "+tags[colTags[selected%3]];$("player").value="";$("suggest").innerHTML=""}
+function render(win=[]){let b=$("board");b.innerHTML="<div></div>";colTags.forEach(t=>{let d=document.createElement("div");d.className="head";d.textContent=tags[t];b.append(d)});board.forEach((v,i)=>{if(i%3===0){let d=document.createElement("div");d.className="head";d.textContent=positions[rowTags[i/3|0]];b.append(d)}let bt=document.createElement("button");bt.className="tile"+(v?" "+v.mark:"")+(win.includes(i)?" win":"");if(v)bt.innerHTML="<strong>"+v.mark+"</strong><span>"+v.name+"</span>";else bt.textContent="+";bt.onclick=()=>{if(!finished&&!v){selected=i;render();$("player").focus()}};b.append(bt)});$("turn").textContent=finished?"Oyun bitti":"Sıra: "+teamNames[turn]+" ("+turn+")";$("entry").hidden=selected===null;$("pass").hidden=finished;if(selected!==null)$("clue").textContent=positions[rowTags[selected/3|0]]+" + "+tags[colTags[selected%3]];$("player").value="";$("suggest").innerHTML=""}
 function switchTurn(){turn=turn==="X"?"O":"X";selected=null}
-function choose(p){if(board.some(v=>v&&v.name===p[0])){$("message").textContent="Bu futbolcu zaten kullanıldı.";return}if(!valid(p,selected)){$("message").textContent="Bu futbolcu seçili kutuya uymuyor. Sıra rakipte!";switchTurn();render();return}board[selected]={mark:turn,name:p[0]};let win=lines.find(line=>line.every(i=>board[i]&&board[i].mark===turn));if(win){finished=true;selected=null;$("message").textContent=turn+" kazandı! Teksas ayağa!";render(win)}else if(board.every(Boolean)){finished=true;selected=null;$("message").textContent="Berabere!";render()}else{$("message").textContent="Doğru cevap!";switchTurn();render()}}
+function choose(p){if(board.some(v=>v&&v.name===p[0])){$("message").textContent="Bu futbolcu zaten kullanıldı.";return}if(!valid(p,selected)){$("message").textContent="Bu futbolcu seçili kutuya uymuyor. Sıra rakipte!";switchTurn();render();return}board[selected]={mark:turn,name:p[0]};let win=lines.find(line=>line.every(i=>board[i]&&board[i].mark===turn));if(win){finished=true;selected=null;$("message").textContent=teamNames[turn]+" ("+turn+") kazandı! Teksas ayağa!";render(win)}else if(board.every(Boolean)){finished=true;selected=null;$("message").textContent="Berabere!";render()}else{$("message").textContent="Doğru cevap!";switchTurn();render()}}
 $("player").addEventListener("input",e=>{let q=norm(e.target.value);$("suggest").innerHTML="";if(q.length<2)return;let matches=players.filter(p=>norm(p[0]).includes(q)).slice(0,10);matches.forEach(p=>{let bt=document.createElement("button");bt.textContent=p[0];bt.onclick=()=>choose(p);$("suggest").append(bt)});if(!matches.length)$("suggest").textContent="Eşleşme bulunamadı."});
-$("pass").onclick=()=>{switchTurn();$("message").textContent="Pas geçildi.";render()};$("restart").onclick=newGame;
+$("pass").onclick=()=>{switchTurn();$("message").textContent="Pas geçildi.";render()};$("restart").onclick=newGame;\n$("startXox").onclick=()=>{const x=$("teamX").value.trim(),o=$("teamO").value.trim();if(!x||!o){$("message").textContent="Lütfen iki takımın da adını yazın.";return}teamNames={X:x,O:o};$("teamSetup").hidden=true;$("gameArea").hidden=false;newGame()};
 const questions=[
 ["Bursaspor Süper Lig şampiyonluğunu hangi sezonda kazandı?","2009-10","2007-08","2010-11","2012-13"],
 ["Şampiyon takımın teknik direktörü kimdi?","Ertuğrul Sağlam","Şenol Güneş","Samet Aybaba","Christoph Daum"],
