@@ -284,20 +284,21 @@ function answer(btn,a,right){if(locked)return;locked=true;[...$("answers").child
 $("next").onclick=()=>{qi++;showQuestion()};$("again").onclick=startQuiz;
 function tab(which){const q=which==="quiz",g=which==="goals";$("xox").hidden=q||g;$("quiz").hidden=!q;$("goals").hidden=!g;if(!q&&!g)showXoxSetup();$("tabx").classList.toggle("active",!q&&!g);$("tabq").classList.toggle("active",q);$("tabg").classList.toggle("active",g);if(q&&!quizOrder.length)startQuiz();if(g)loadGoalData()}
 $("tabx").onclick=()=>tab("xox");$("tabq").onclick=()=>tab("quiz");$("tabg").onclick=()=>tab("goals");
-let goalDataLoaded=false,goalPlayers=[],goalA=null,goalB=null,goalScore=0,goalHighScore=0,goalAnswered=false,goalLastPair="";
+let goalDataLoaded=false,goalPlayers=[],goalRemaining=[],goalA=null,goalB=null,goalScore=0,goalHighScore=0,goalAnswered=false,goalLastPair="";
 try{goalHighScore=Number(localStorage.getItem("timsahArenaGoalHighScore")||0)||0;}catch(e){}
 function loadGoalData(){if(goalDataLoaded){if(!goalA)nextGoalDuel();return}
 $("goalStatus").textContent="Gol verileri yükleniyor…";
 fetch("./bursaspor-goals.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("Gol verisi yüklenemedi");return r.json()}).then(data=>{
-goalDataLoaded=true;goalPlayers=(data.players||[]).filter(p=>Number.isFinite(Number(p.goals))&&Number(p.goals)>=0);
+goalDataLoaded=true;goalPlayers=(data.players||[]).filter(p=>Number.isFinite(Number(p.goals))&&Number(p.goals)>=0);goalRemaining=shuffle([...goalPlayers]);
 if(goalPlayers.length<2){$("goalStatus").textContent="Düello için en az iki oyuncunun gol verisi gerekli.";return}
 $("goalStatus").textContent=goalPlayers.length+" futbolcunun gol verisi oyuna dahil.";
 nextGoalDuel();
 }).catch(()=>$("goalStatus").textContent="Gol verileri yüklenemedi. Sayfayı yenile.") }
 function nextGoalDuel(){
 if(goalPlayers.length<2)return;
-let a,b,pair,tries=0;
-do{const picks=shuffle(goalPlayers).slice(0,2);a=picks[0];b=picks[1];pair=[a.name,b.name].sort().join("|");tries++}while(pair===goalLastPair&&tries<20);
+if(goalRemaining.length<2)goalRemaining=shuffle([...goalPlayers]);
+let a=goalRemaining.pop(),b=goalRemaining.pop(),pair=[a.name,b.name].sort().join("|");
+if(pair===goalLastPair&&goalRemaining.length>=2){goalRemaining.unshift(b);b=goalRemaining.pop();pair=[a.name,b.name].sort().join("|");}
 goalLastPair=pair;goalA=a;goalB=b;goalAnswered=false;
 $("goalNameA").textContent=a.name;$("goalNameB").textContent=b.name;
 $("goalMetaA").textContent=[a.position,a.birth].filter(Boolean).join(" · ");
@@ -334,6 +335,6 @@ function endGoalGame(){
  $("goalFeedback").textContent+=" Final skorun: "+goalScore+".";
 }
 $("goalPickA").onclick=()=>answerGoalDuel("A");$("goalPickB").onclick=()=>answerGoalDuel("B");
-$("goalReplay").onclick=()=>{goalScore=0;nextGoalDuel();$("goalScore").textContent="Skor: 0";};
+$("goalReplay").onclick=()=>{goalScore=0;goalRemaining=shuffle([...goalPlayers]);goalLastPair="";nextGoalDuel();$("goalScore").textContent="Skor: 0";};
 showXoxSetup();startQuiz();loadPlayers();
 </script></body></html>
