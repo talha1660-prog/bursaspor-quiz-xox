@@ -1,14 +1,262 @@
 {
   "scope": "Bursaspor A Takımı",
-  "note": "Listede bulunmayan oyuncular golsüz kabul edilmez. Eksik veri sıfır gol olarak yorumlanmaz.",
+  "note": "Bu sayılar Bursaspor A Takımı için kullanıcı tarafından paylaşılan listedendir. Listede bulunmayan oyuncular golsüz kabul edilmez; eksik veri sıfır olarak yorumlanmaz.",
   "players": [
+    {
+      "name": "Abdullahi Shehu",
+      "goals": 1,
+      "position": "Defansif Orta Saha",
+      "country": "Nigeria",
+      "birth": "12/03/1993",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Adnan Örnek",
+      "goals": 9,
+      "position": "Stoper",
+      "country": "Türkiye",
+      "birth": "17/10/1965",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
     {
       "name": "Ahmet İlhan Özek",
       "goals": 11,
       "position": "Sağ Kanat",
       "country": "Türkiye",
       "birth": "01/01/1988",
-      "source": "Kullanıcının bu sohbette paylaştığı Bursaspor A Takımı gol listesi"
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Alfred N'Diaye",
+      "goals": 4,
+      "position": "Defansif Orta Saha",
+      "country": "Senegal, France",
+      "birth": "06/03/1990",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Ali Akman",
+      "goals": 14,
+      "position": "Santrafor",
+      "country": "Türkiye",
+      "birth": "18/04/2002",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Ali Tandoğan",
+      "goals": 4,
+      "position": "Sağ Bek",
+      "country": "Türkiye",
+      "birth": "25/12/1977",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Allano",
+      "goals": 1,
+      "position": "Sağ Kanat",
+      "country": "Brazil",
+      "birth": "24/04/1995",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Antonio Franja",
+      "goals": 3,
+      "position": "Sol Kanat",
+      "country": "Croatia",
+      "birth": "08/06/1978",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Attila Kerekes",
+      "goals": 2,
+      "position": "Stoper",
+      "country": "Hungary",
+      "birth": "04/04/1954",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Aurélien Chedjou",
+      "goals": 1,
+      "position": "Stoper",
+      "country": "Cameroon, France",
+      "birth": "20/06/1985",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Aytaç Kara",
+      "goals": 6,
+      "position": "Merkez Orta Saha",
+      "country": "Türkiye",
+      "birth": "23/03/1993",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Aziz Behich",
+      "goals": 6,
+      "position": "Sol Bek",
+      "country": "Australia, Türkiye",
+      "birth": "16/12/1990",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Bakaye Traoré",
+      "goals": 1,
+      "position": "Merkez Orta Saha",
+      "country": "Mali, France",
+      "birth": "06/03/1985",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Balázs Dzsudzsák",
+      "goals": 3,
+      "position": "Ofansif Orta Saha",
+      "country": "Hungary",
+      "birth": "23/12/1986",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Barış Gök",
+      "goals": 3,
+      "position": "Sol Bek",
+      "country": "Türkiye",
+      "birth": "04/09/1993",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Barış Yardımcı",
+      "goals": 1,
+      "position": "Sağ Bek",
+      "country": "Türkiye",
+      "birth": "14/08/1992",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Batuhan Kör",
+      "goals": 16,
+      "position": "Santrafor",
+      "country": "Türkiye",
+      "birth": "09/03/2001",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Bekir Ozan Has",
+      "goals": 3,
+      "position": "Merkez Orta Saha",
+      "country": "Türkiye",
+      "birth": "18/02/1985",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Bekir Yılmaz",
+      "goals": 4,
+      "position": "Merkez Orta Saha",
+      "country": "Türkiye",
+      "birth": "06/03/1988",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Beyhan Çalışkan",
+      "goals": 38,
+      "position": "Merkez Orta Saha",
+      "country": "Türkiye, Bulgaria",
+      "birth": "06/04/1960",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Bogdan Stancu",
+      "goals": 8,
+      "position": "Santrafor",
+      "country": "Romania",
+      "birth": "28/06/1987",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Bora Yılmaz",
+      "goals": 4,
+      "position": "Ofansif Orta Saha",
+      "country": "Türkiye",
+      "birth": "22/05/2000",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Cornel Frăsineanu",
+      "goals": 25,
+      "position": "Sol Orta Saha",
+      "country": "Romania",
+      "birth": "20/08/1976",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Cédric Bakambu",
+      "goals": 13,
+      "position": "Santrafor",
+      "country": "DR Congo, France",
+      "birth": "11/04/1991",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Elvir Baljić",
+      "goals": 45,
+      "position": "Sol Kanat",
+      "country": "Bosnia-Herzegovina, Türkiye",
+      "birth": "08/07/1974",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Enes Ünal",
+      "goals": 4,
+      "position": "Santrafor",
+      "country": "Türkiye",
+      "birth": "10/05/1997",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Fernandão",
+      "goals": 35,
+      "position": "Santrafor",
+      "country": "Brazil",
+      "birth": "27/03/1987",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Okan Yılmaz",
+      "goals": 118,
+      "position": "Santrafor",
+      "country": "Türkiye",
+      "birth": "16/05/1978",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Pablo Batalla",
+      "goals": 68,
+      "position": "Ofansif Orta Saha",
+      "country": "Argentina, Türkiye",
+      "birth": "16/01/1984",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Sedat Özden",
+      "goals": 72,
+      "position": "Ofansif Orta Saha",
+      "country": "Türkiye",
+      "birth": "30/08/1953",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Sercan Yıldırım",
+      "goals": 33,
+      "position": "Sağ Kanat",
+      "country": "Türkiye",
+      "birth": "05/04/1990",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
+    },
+    {
+      "name": "Volkan Şen",
+      "goals": 30,
+      "position": "Sol Kanat",
+      "country": "Türkiye",
+      "birth": "07/07/1987",
+      "source": "Kullanıcının paylaştığı Bursaspor A Takımı gol listesi"
     }
   ]
 }
