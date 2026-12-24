@@ -355,7 +355,7 @@ $("goalScore").textContent="Skor: "+goalScore;
 $("goalHighScore").textContent="En yüksek skor: "+goalHighScore;
 }
 function endGoalGame(){
- $("goalReplay").hidden=false;
+ $("goalReplay").hidden=true;
  $("goalFeedback").textContent+=" Final skorun: "+goalScore+".";
 }
 $("goalPickA").onclick=()=>answerGoalDuel("A");$("goalPickB").onclick=()=>answerGoalDuel("B");
