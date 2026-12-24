@@ -301,8 +301,8 @@ let a=goalRemaining.pop(),b=goalRemaining.pop(),pair=[a.name,b.name].sort().join
 if(pair===goalLastPair&&goalRemaining.length>=2){goalRemaining.unshift(b);b=goalRemaining.pop();pair=[a.name,b.name].sort().join("|");}
 goalLastPair=pair;goalA=a;goalB=b;goalAnswered=false;
 $("goalNameA").textContent=a.name;$("goalNameB").textContent=b.name;
-$("goalMetaA").textContent=[a.position,a.birth].filter(Boolean).join(" · ");
-$("goalMetaB").textContent=[b.position,b.birth].filter(Boolean).join(" · ");
+$("goalMetaA").textContent="";
+$("goalMetaB").textContent="";
 $("goalCountA").textContent="";$("goalCountB").textContent="";
 $("goalPickA").disabled=false;$("goalPickB").disabled=false;
 $("goalFeedback").textContent="Sence hangisi daha çok gol attı?";
